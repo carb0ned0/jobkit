@@ -1,0 +1,101 @@
+# Trusted reports on which jobs and skills are in demand. Shown on the Learn > Market page.
+# Findings are short summaries in our own words, never copied text. Each has its source and date.
+#   kind      government · international body · research · industry data · survey
+#   via       set when the figures come from news coverage of the report, not the report itself
+# Add your own in learning.yaml under `reports:` with the same fields.
+
+reports:
+  - title: "Naukri JobSpeak, October 2026"
+    source: Naukri.com (India's largest job site)
+    kind: industry data
+    region: India
+    date: 2026-11
+    url: "https://www.storyboard18.com/amp/how-it-works/white-collar-hiring-rises-14-in-october-manufacturing-and-production-roles-lead-naukri-jobspeak-ws-lo-113933.htm"
+    via: Storyboard18
+    findings:
+      - White-collar hiring in India rose 14% in October 2026 against October 2025, partly because the festival season made the earlier October weak.
+      - AI and machine learning hiring rose 32% in October and 20% in September.
+
+  - title: "LinkedIn Jobs on the Rise 2026, India"
+    source: LinkedIn
+    kind: industry data
+    region: India
+    date: 2026-01
+    url: "https://www.peoplematters.in/news/recruiting-and-onboarding/applicants-per-job-double-in-india-intensifying-job-search-pressure-linkedin-47949"
+    via: People Matters
+    findings:
+      - The fastest-growing job titles in India were Prompt Engineer, AI Engineer and Software Engineer.
+      - AI engineer also topped the city lists for Bengaluru, Hyderabad and Pune.
+      - Applicants per open role in India have more than doubled since early 2022, so each application must be stronger.
+
+  - title: "Future of Jobs Report 2025"
+    source: World Economic Forum
+    kind: international body
+    region: World
+    date: 2025-01
+    url: "https://www.weforum.org/publications/the-future-of-jobs-report-2025/"
+    findings:
+      - Employers expect big data specialists, fintech engineers, AI and machine learning specialists, and software developers to be among the fastest-growing jobs to 2030.
+      - Data entry clerks and similar clerical jobs are among the fastest-declining.
+
+  - title: "Employment Projections 2024–34"
+    source: US Bureau of Labor Statistics
+    kind: government
+    region: United States
+    date: 2025-08
+    url: "https://www.bls.gov/emp/tables/fastest-growing-occupations.htm"
+    findings:
+      - Data scientists are among the 15 fastest-growing occupations in the United States to 2034.
+      - Information security analysts are projected to grow 28.5%, against 3.1% for all occupations.
+
+  - title: "Stack Overflow Developer Survey 2026"
+    source: Stack Overflow
+    kind: survey
+    region: World
+    date: 2026-10
+    url: "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/"
+    findings:
+      - About 31,000 developers in 169 countries answered.
+      - Reported figures put Claude Code first among AI coding assistants, and Python, JavaScript and SQL among the most used languages, with PostgreSQL the most used database. Check the official results before quoting numbers.
+
+  - title: "AI talent in India"
+    source: Xpheno (staffing firm)
+    kind: industry data
+    region: India
+    date: 2026-02
+    url: "https://www.businesstoday.in/technology/news/story/indias-ai-talent-gap-only-5000-core-ai-engineers-in-a-pool-of-20000-says-xpheno-515351-2026-02-10"
+    via: Business Today
+    findings:
+      - About 18,000–20,000 professionals in India have some AI exposure, but only 4,000–5,000 can build models or AI systems from scratch. People who can build are scarce.
+
+  - title: "Physical AI jobs in India"
+    source: Xpheno (staffing firm)
+    kind: industry data
+    region: India
+    date: 2026-07
+    url: "https://startupfeed.in/physical-ai-jobs-india-9000-roles-open/"
+    via: StartupFeed
+    findings:
+      - India had more than 9,000 open physical AI roles (robots, autonomous systems, industrial AI) out of about 80,000 worldwide.
+      - Employers want robotics, machine learning, embedded, hardware and IoT skills combined in one person.
+
+  - title: "Canaries in the Coal Mine (update)"
+    source: Stanford Digital Economy Lab
+    kind: research
+    region: United States
+    date: 2026-08
+    url: "https://digitaleconomy.stanford.edu/news/canariesaug26/"
+    findings:
+      - In US payroll data, employment of 22–25-year-olds in the jobs most exposed to AI fell about 11% from late 2022 to mid-2026, while the least exposed jobs grew.
+      - The fall is in work that AI automates, not in work where AI assists people. Building and judging AI systems is on the safer side.
+
+  - title: "Robots in Indian factories"
+    source: International Federation of Robotics, with founder interviews
+    kind: industry data
+    region: India
+    date: 2026-04
+    url: "https://analyticsindiamag.com/deep-tech/robots-are-ready-on-indias-factory-floors-but-theres-no-one-to-operate-them/"
+    via: Analytics India Magazine
+    findings:
+      - India installed a record 9,100 industrial robots in 2024, sixth in the world.
+      - Founders say engineers with embedded, electronics, deployment and system-integration skills are short.

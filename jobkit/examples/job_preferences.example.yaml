@@ -1,0 +1,304 @@
+# EXAMPLE settings for a new user. Change them on the Search settings page.
+# What the job finder looks for. Change anything here, then run:  python3 -m jobkit find
+# (Or edit them in the web app: Search settings.)
+# After each search, jobs/hidden_last_run.csv lists every job that was hidden and why.
+
+pay:
+  floor_lpa: 0         # hide a job when its TOP pay is below this. Jobs that do not print pay are kept.
+  senior_above_lpa: 200  # hide a job when its LOWEST pay is above this: pay that high means a senior job
+  usd_to_inr: 90       # rough rate. Only used to compare dollar pay with the two limits above.
+
+experience:
+  max_years: 2         # hide jobs that ask for more years than this ...
+  stretch_years: 3     # ... but still show jobs that ask for exactly this many, marked "stretch"
+
+titles:
+  # A title must contain one ROLE word, or the job is hidden.
+  role_words: [engineer, engineering, developer, sde, swe, programmer, mts]
+
+  # Role word + FOCUS word in the title = a strong match (for example "AI Engineer", "Robotics Software Engineer").
+  focus_words:
+    - ai
+    - ml
+    - machine learning
+    - deep learning
+    - llm
+    - genai
+    - gen ai
+    - generative ai
+    - agent
+    - agents
+    - agentic
+    - nlp
+    - voice
+    - speech
+    - audio
+    - asr
+    - tts
+    - conversational
+    - forward deployed
+    - robotics
+    - robot
+    - ros
+    - autonomy
+    - autonomous
+    - perception
+    - slam
+    - computer vision
+    - vision
+    - simulation
+    - embedded
+    - firmware
+    - iot
+    - drone
+    - uav
+    - dsp
+    - signal processing
+
+  # A role word with NO focus word ("Software Engineer", "Backend Developer") is a general title.
+  # It is shown only when the posting itself mentions at least `general_needs` of these topics.
+  general_needs: 2
+  general_must_mention:
+    [ai, llm, llms, machine learning, ml, genai, generative ai, agents, agentic, robotics, voice, speech, audio, embedded, computer vision, nlp, deep learning]
+
+  # Any of these words in the title hides the job.
+  avoid:
+    # too senior
+    - senior
+    - sr
+    - staff
+    - principal
+    - lead
+    - head
+    - director
+    - vp
+    - vice president
+    - manager
+    - architect
+    - chief
+    - distinguished
+    - iii
+    - iv
+    - "3"           # "Software Engineer 3" is a senior grade
+    - "4"
+    - "5"
+    # not a full-time job
+    - intern
+    - internship
+    - trainee
+    - apprentice
+    - contract
+    - contractor
+    - contractual
+    - freelance
+    - freelancer
+    - part time
+    - hr            # titles like "up to $85/hr" are paid-by-the-hour gigs
+    - hourly
+    - per task
+    - talent pool
+    # data-labelling and rating work (remove these lines if you want such jobs)
+    - annotator
+    - annotation
+    - labeling
+    - labelling
+    - rater
+    - tutor
+    - trainer
+    - data associate
+    - transcription
+    - transcriber
+    - moderator
+    # not engineering you are aiming at
+    - sales
+    - presales
+    - pre sales
+    - support
+    - customer success
+    - recruiter
+    - marketing
+    - mechanical
+    - civil
+    - chemical
+
+# Words in the posting that raise the score. A bigger number means the word matters more to you.
+topics:
+  python: 3
+  llm: 4
+  llms: 4
+  rag: 3
+  agents: 3
+  agentic: 3
+  voice: 4
+  speech: 4
+  audio: 4
+  asr: 3
+  tts: 3
+  speech to text: 3
+  text to speech: 3
+  pipecat: 4
+  livekit: 4
+  webrtc: 2
+  robotics: 4
+  ros: 3
+  ros2: 3
+  ros 2: 3
+  embedded: 2
+  raspberry pi: 3
+  signal processing: 3
+  dsp: 3
+  gnu radio: 4
+  sdr: 3
+  onnx: 3
+  edge ai: 3
+  evals: 3
+  evaluation: 2
+  fastapi: 2
+  typescript: 2
+  react: 2
+  pytorch: 2
+  machine learning: 2
+  claude code: 2
+  cursor: 1
+  new grad: 5
+  fresher: 5
+  freshers: 5
+  entry level: 4
+  early career: 4
+  recent graduate: 4
+
+# Any of these phrases anywhere in a posting hides the job.
+never:
+  - security clearance
+  - us citizenship
+  - u s citizen
+  - must be a us citizen
+  - per task            # pay-per-task gigs
+
+places:
+  india: true
+  india_cities_first: [bengaluru, bangalore, hyderabad, pune, chennai, mumbai, gurgaon, gurugram, noida, delhi]
+  remote: true            # remote jobs open to India or to anyone. Remote jobs limited to other countries are hidden.
+  abroad: sponsorship     # sponsorship = show a job abroad only when it talks about visa or relocation help. Or: yes / no
+  skip_countries: []   # add countries you do not want to work in
+
+freshness:
+  max_age_days: 60        # hide job-feed postings older than this (a company's own board is never hidden for age)
+
+sources:
+  remote_feeds: true        # Remotive, Remote OK, Jobicy, Himalayas, Working Nomads
+  germany_visa_feed: true   # Arbeitnow: jobs whose employers say they sponsor visas (mostly Europe)
+  hn_whos_hiring: true      # Hacker News "Who is hiring": companies post their own jobs each month
+
+automation:
+  search_every_hours: 0     # 0 = off. Searches run only while the web app is open. 6 or 12 is a good choice.
+  weekly_goal: 6            # applications a week
+
+# Used to search the remote-job feeds.
+search_words: [ai engineer, machine learning engineer, llm, voice ai, robotics, python]
+
+# Companies you never want to see. The starter list is gig marketplaces: their "jobs" are mostly
+# pay-per-task AI training work rather than engineering jobs.
+skip_companies: [mercor, micro1, g2i, outlier, alignerr, dataannotation, turing, toptal]
+
+# Sites a script may not read. The board shows these links so you can check them yourself.
+manual_searches:
+  - {name: "Wellfound: AI engineer, Bengaluru", url: "https://wellfound.com/role/l/ai-engineer/bangalore"}
+  - {name: "Wellfound: ML engineer, India", url: "https://wellfound.com/role/l/machine-learning-engineer/india"}
+  - {name: "LinkedIn: AI engineer, India, entry level, past week", url: "https://www.linkedin.com/jobs/search/?keywords=AI%20engineer&location=India&f_E=2&f_TPR=r604800"}
+  - {name: "LinkedIn: robotics software engineer, India, past week", url: "https://www.linkedin.com/jobs/search/?keywords=robotics%20software%20engineer&location=India&f_TPR=r604800"}
+  - {name: "Naukri: AI engineer", url: "https://www.naukri.com/ai-engineer-jobs"}
+  - {name: "Instahyre", url: "https://www.instahyre.com/"}
+  - {name: "Cutshort", url: "https://cutshort.io/jobs"}
+  - {name: "Y Combinator jobs", url: "https://www.ycombinator.com/jobs"}
+
+# Company job boards to read on every search. To add a company, run:
+#   python3 -m jobkit boards "Company Name"
+# and paste the line it prints here.
+company_boards:
+  # AI startups in India, or with teams in India
+  - {name: "Sarvam AI", ats: ashby, slug: "sarvam"}
+  - {name: "Smallest AI", ats: ashby, slug: "smallest"}
+  - {name: "Bolna", ats: ashby, slug: "bolna"}
+  - {name: "Ema", ats: ashby, slug: "ema"}
+  - {name: "Composio", ats: ashby, slug: "composio"}
+  - {name: "GigaML", ats: ashby, slug: "gigaml"}
+  - {name: "Observe.AI", ats: greenhouse, slug: "observeai"}
+  - {name: "Level AI", ats: lever, slug: "levelai"}
+  - {name: "Level AI", ats: ashby, slug: "level-ai"}
+  - {name: "Prodigal", ats: greenhouse, slug: "prodigal"}
+  - {name: "Gushwork", ats: lever, slug: "gushwork"}
+  - {name: "TrueFoundry", ats: greenhouse, slug: "truefoundry"}
+  - {name: "SpotDraft", ats: ashby, slug: "spotdraft"}
+  - {name: "Atlan", ats: ashby, slug: "atlan"}
+  - {name: "Hevo Data", ats: lever, slug: "hevodata"}
+  - {name: "Tekion", ats: ashby, slug: "tekion"}
+  - {name: "Zeta", ats: lever, slug: "zeta"}
+  - {name: "Meesho", ats: lever, slug: "meesho"}
+  - {name: "CRED", ats: lever, slug: "cred"}
+  - {name: "Groww", ats: greenhouse, slug: "groww"}
+  - {name: "Razorpay", ats: greenhouse, slug: "razorpaysoftwareprivatelimited"}
+  - {name: "Swiggy", ats: smartrecruiters, slug: "swiggy"}
+  - {name: "Freshworks", ats: smartrecruiters, slug: "freshworks"}
+  - {name: "Druva", ats: greenhouse, slug: "druva"}
+  - {name: "Karya", ats: greenhouse, slug: "karya"}
+  - {name: "Suki", ats: greenhouse, slug: "suki"}
+  - {name: "Tiger Analytics", ats: workable, slug: "tiger-analytics"}
+  - {name: "Entropik", ats: smartrecruiters, slug: "entropik"}
+  # Robotics, and hardware mixed with AI
+  - {name: "CynLr", ats: ashby, slug: "cynlr"}
+  - {name: "Botsync", ats: workable, slug: "botsync-1"}
+  - {name: "Netradyne", ats: greenhouse, slug: "netradyne"}
+  - {name: "Dozee", ats: lever, slug: "dozee"}
+  - {name: "Applied Intuition", ats: ashby, slug: "applied"}
+  - {name: "Cerebras", ats: ashby, slug: "cerebras"}
+  - {name: "Tenstorrent", ats: greenhouse, slug: "tenstorrent"}
+  - {name: "d-Matrix", ats: ashby, slug: "d-matrix"}
+  - {name: "Foxglove", ats: ashby, slug: "foxglove"}
+  # Voice AI
+  - {name: "ElevenLabs", ats: ashby, slug: "elevenlabs"}
+  - {name: "Deepgram", ats: ashby, slug: "deepgram"}
+  - {name: "Speechify", ats: greenhouse, slug: "speechify"}
+  - {name: "Neuphonic", ats: ashby, slug: "neuphonic"}
+  - {name: "Cresta", ats: greenhouse, slug: "cresta"}
+  - {name: "AssemblyAI", ats: greenhouse, slug: "assemblyai"}
+  - {name: "Cartesia", ats: ashby, slug: "cartesia"}
+  - {name: "LiveKit", ats: ashby, slug: "livekit"}
+  - {name: "Retell AI", ats: ashby, slug: "retell-ai"}
+  - {name: "Vapi", ats: ashby, slug: "vapi"}
+  - {name: "PolyAI", ats: greenhouse, slug: "polyai"}
+  - {name: "Speechmatics", ats: ashby, slug: "speechmatics"}
+  - {name: "Hume AI", ats: ashby, slug: "hume-ai"}
+  - {name: "Parloa", ats: ashby, slug: "parloa"}
+  # Larger companies with engineers in India, or remote teams
+  - {name: "OpenAI", ats: ashby, slug: "openai"}
+  - {name: "Anthropic", ats: greenhouse, slug: "anthropic"}
+  - {name: "Anyscale", ats: ashby, slug: "anyscale"}
+  - {name: "Together AI", ats: greenhouse, slug: "togetherai"}
+  - {name: "LangChain", ats: ashby, slug: "langchain"}
+  - {name: "Databricks", ats: greenhouse, slug: "databricks"}
+  - {name: "Stripe", ats: greenhouse, slug: "stripe"}
+  - {name: "Rubrik", ats: greenhouse, slug: "rubrik"}
+  - {name: "MongoDB", ats: greenhouse, slug: "mongodb"}
+  - {name: "Okta", ats: greenhouse, slug: "okta"}
+  - {name: "Zscaler", ats: greenhouse, slug: "zscaler"}
+  - {name: "Netskope", ats: greenhouse, slug: "netskope"}
+  - {name: "Elastic", ats: greenhouse, slug: "elastic"}
+  - {name: "GitLab", ats: greenhouse, slug: "gitlab"}
+  - {name: "Twilio", ats: greenhouse, slug: "twilio"}
+  - {name: "Coinbase", ats: greenhouse, slug: "coinbase"}
+  - {name: "Snowflake", ats: ashby, slug: "snowflake"}
+  - {name: "Datadog", ats: greenhouse, slug: "datadog"}
+  - {name: "ClickHouse", ats: ashby, slug: "clickhouse"}
+  - {name: "Harvey", ats: ashby, slug: "harvey"}
+  - {name: "Notion", ats: ashby, slug: "notion"}
+  - {name: "Samsara", ats: greenhouse, slug: "samsara"}
+  - {name: "Mixpanel", ats: greenhouse, slug: "mixpanel"}
+  - {name: "Grafana Labs", ats: greenhouse, slug: "grafanalabs"}
+  - {name: "Temporal", ats: ashby, slug: "temporal"}
+  - {name: "Airbnb", ats: greenhouse, slug: "airbnb"}
+  - {name: "Outreach", ats: lever, slug: "outreach"}
+  - {name: "PostHog", ats: ashby, slug: "posthog"}
+  - {name: "Supabase", ats: ashby, slug: "supabase"}
+  - {name: "Zapier", ats: ashby, slug: "zapier"}
+  - {name: "Vercel", ats: greenhouse, slug: "vercel"}

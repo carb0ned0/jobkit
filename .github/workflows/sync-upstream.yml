@@ -1,0 +1,31 @@
+# For people who made their OWN copy (a fork) of JobKit on GitHub.
+# Once a day it brings in the original project's updates and republishes your site.
+# It does nothing in the original repository, or in a copy that is not a fork.
+# If it ever fails (for example when the update changes these workflow files), open your
+# repository on GitHub and press "Sync fork" once by hand.
+name: Get updates from the original project
+on:
+  schedule:
+    - cron: "41 5 * * *"   # every day, 05:41 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  sync:
+    if: github.event.repository.fork == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bring in updates
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          before=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          gh repo sync ${{ github.repository }} --branch main
+          after=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          if [ "$before" != "$after" ]; then
+            echo "Updated. Publishing the site again."
+            gh workflow run pages.yml --repo ${{ github.repository }} --ref main
+          else
+            echo "Already up to date."
+          fi

@@ -1,0 +1,19 @@
+# Share only the program. Everything else in this folder is personal by default,
+# so new files stay private unless they are listed here on purpose.
+/*
+!/jobkit/
+!/web/
+!/scripts/
+!/.github/
+!/tests/
+!/docs/
+!/CHANGELOG.md
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/package.json
+!/.gitignore
+__pycache__/
+*.pyc
+.DS_Store
+.data-cache/

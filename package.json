@@ -1,0 +1,9 @@
+{
+  "name": "jobkit-web",
+  "private": true,
+  "description": "JobKit in the browser: tests for the JavaScript core. No build step and no dependencies.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/js/*.test.js"
+  }
+}

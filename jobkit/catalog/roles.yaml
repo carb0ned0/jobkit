@@ -1,0 +1,368 @@
+# Kinds of job (roles). Used to sort postings into groups and to measure what each group asks for.
+#
+#   match      phrases in a job title that mean this role. Roles are checked from top to bottom,
+#              so a specific role must come before a general one.
+#   required   skills (ids from skills.yaml) that most postings for this role ask for, as judged by
+#   preferred  hand. The live numbers measured from real postings are shown next to these.
+#   esco       the occupation's exact title in ESCO, the European Commission's skills list.
+#   onet       the occupation's code in O*NET, the US Department of Labor's database.
+#   proof      what to build to show you can do this job.
+
+roles:
+  - id: voice-ai
+    name: Voice AI engineer
+    group: AI and ML
+    match: [voice ai, voice agent, voice agents, voice engineer, speech engineer, speech scientist, speech recognition, asr engineer, tts engineer, conversational ai, audio ml, audio ai]
+    about: Builds systems that listen and talk in real time, such as phone agents and voice assistants. Joins speech-to-text, a language model and text-to-speech, and keeps the delay low.
+    required: [python, llm-apps, speech, voice-agents, web-apis]
+    preferred: [dsp, deep-learning, evals, docker, cloud]
+    onet: ["15-1252.00"]
+    proof: A voice agent you can call or talk to in the browser, with its delay and error rate measured and written up.
+
+  - id: computer-vision
+    name: Computer vision engineer
+    group: AI and ML
+    match: [computer vision, perception engineer, perception, vision engineer, cv engineer, image processing, imaging engineer, 3d vision]
+    about: Builds systems that understand images and video, from object detection in factories to perception for robots and cars.
+    required: [python, computer-vision, deep-learning, math-ml]
+    preferred: [cpp, edge-ai, ros2, mlops]
+    esco: computer vision engineer
+    onet: ["15-1221.00"]
+    proof: A detector trained on your own small dataset, running live on a webcam or a small board, with its accuracy and speed reported.
+
+  - id: robotics-software
+    name: Robotics software engineer
+    group: Robotics and hardware
+    match: [robotics, robotic, robot, robots, autonomy, autonomous systems, ros, ros2, motion planning, controls engineer, control systems engineer, mechatronics, manipulation, slam]
+    about: Writes the software that lets robots sense, plan and move, usually in C++ and Python on Linux with ROS 2, and tests it in simulation and on real machines.
+    required: [cpp, python, ros2, linux, robotics-foundations, git]
+    preferred: [computer-vision, embedded, deep-learning, edge-ai]
+    esco: robotics engineer
+    onet: ["17-2199.08"]
+    proof: A robot in simulation (and later on real hardware) that maps a room and drives to a goal, with a short video and a write-up.
+
+  - id: embedded-firmware
+    name: Embedded and firmware engineer
+    group: Robotics and hardware
+    match: [embedded, firmware, microcontroller, rtos, bsp, device driver, iot engineer, iot developer, bare metal]
+    about: Writes the low-level code that runs on chips inside devices, talks to sensors over buses such as I2C, SPI, UART and CAN, and works within tight memory and power limits.
+    required: [embedded, cpp, linux, computer-systems]
+    preferred: [python, dsp, edge-ai, testing, ros2]
+    esco: embedded system designer
+    onet: ["17-2072.00"]
+    proof: A sensor device on an STM32 or ESP32 that reads data, filters it and sends it over a bus or Wi-Fi, with the code and wiring documented.
+
+  - id: forward-deployed
+    name: Forward deployed and solutions engineer
+    group: AI and ML
+    match: [forward deployed, solutions engineer, solution engineer, implementation engineer, deployment engineer, customer engineer, integration engineer, deployed engineer, field engineer]
+    about: Builds and ships the software a customer needs, working directly with that customer. Mixes coding, AI tools and clear communication.
+    required: [python, llm-apps, web-apis, sql, communication, git]
+    preferred: [typescript-react, cloud, docker, agents, rag, evals]
+    onet: ["15-1299.08"]
+    proof: A small product built end to end for a real user (a friend's shop, a club), deployed, with notes on what they asked for and how you delivered it.
+
+  - id: mlops-platform
+    name: MLOps and AI infrastructure engineer
+    group: AI and ML
+    match: [mlops, ml ops, ml platform, machine learning platform, ml infrastructure, ml infra, ai infrastructure, ai platform, inference engineer, inference, model serving, llm infrastructure]
+    about: Builds the systems that train, deploy, serve and watch models in production, and keeps them fast and cheap.
+    required: [python, mlops, docker, cloud, linux]
+    preferred: [deep-learning, system-design, computer-systems, cpp]
+    onet: ["15-1299.08"]
+    proof: A model served behind an API with monitoring and automatic deployment, plus a load test that shows its speed and cost.
+
+  - id: research-engineer
+    name: AI research engineer
+    group: AI and ML
+    match: [research engineer, research scientist, ai researcher, ml researcher, machine learning researcher, applied research]
+    about: Turns research ideas into working experiments, trains and measures models, and often reads and reproduces papers.
+    required: [python, deep-learning, math-ml, ml, statistics]
+    preferred: [llm-apps, evals, cpp, mlops]
+    onet: ["15-1221.00"]
+    proof: A clean reproduction of one recent paper's main result, with code, numbers and an honest note on what did not match.
+
+  - id: ai-engineer
+    name: AI engineer (LLM applications)
+    group: AI and ML
+    match: [ai engineer, ai engineers, applied ai, llm engineer, genai engineer, gen ai engineer, generative ai engineer, ai software engineer, ai developer, agent engineer, agentic ai engineer, ai agent engineer, ai agent developer, agent developer, prompt engineer, ai application engineer, ai product engineer, ai automation engineer, ai specialist]
+    about: "Builds products on top of large language models: connects a model to a company's data and tools, makes the answers reliable, and measures quality."
+    required: [python, llm-apps, web-apis, git, evals]
+    preferred: [rag, agents, docker, cloud, sql, typescript-react, ml]
+    esco: ICT intelligent systems designer
+    onet: ["15-1252.00"]
+    proof: A deployed LLM app that answers questions over real documents, with an evaluation set and numbers showing how you improved it.
+
+  - id: ml-engineer
+    name: Machine learning engineer
+    group: AI and ML
+    match: [machine learning engineer, machine learning, ml engineer, ml developer, applied scientist, deep learning engineer, ai ml engineer, ai/ml engineer, nlp engineer]
+    about: Trains, tests and ships machine learning models, from data preparation to deployment, and measures them carefully.
+    required: [python, ml, deep-learning, math-ml, statistics, sql, git]
+    preferred: [mlops, docker, cloud, llm-apps, cpp]
+    esco: ICT intelligent systems designer
+    onet: ["15-1221.00"]
+    proof: An end-to-end model on public data (data cleaning, training, evaluation, a small API), with a write-up of the choices you made and why.
+
+  - id: data-scientist
+    name: Data scientist
+    group: Data
+    match: [data scientist, data science, decision scientist, quantitative analyst, quant researcher]
+    about: Answers business questions with data, statistics and models, and explains the results to people who decide.
+    required: [python, sql, statistics, ml, math-ml]
+    preferred: [deep-learning, llm-apps, data-engineering, cloud]
+    esco: data scientist
+    onet: ["15-2051.00"]
+    proof: An analysis of a public dataset that answers one clear question, with the method, the uncertainty and a recommendation.
+
+  - id: data-engineer
+    name: Data engineer
+    group: Data
+    match: [data engineer, data engineering, analytics engineer, etl developer, big data engineer, data platform engineer, data infrastructure engineer, data pipeline]
+    about: Builds the pipelines and warehouses that move and clean data, so analysts and models can trust it.
+    required: [python, sql, data-engineering, cloud, git]
+    preferred: [docker, system-design, linux]
+    onet: ["15-1243.01"]
+    proof: A scheduled pipeline that pulls public data daily, cleans it, stores it in a warehouse and feeds a small dashboard.
+
+  - id: data-analyst
+    name: Data analyst
+    group: Data
+    match: [data analyst, analytics, bi analyst, business intelligence, product analyst, reporting analyst]
+    about: Turns data into reports and answers, usually with SQL, spreadsheets and dashboards.
+    required: [sql, statistics, python]
+    preferred: [data-engineering, ml, communication]
+    esco: data analyst
+    onet: ["15-2051.01"]
+    proof: A dashboard on public data with three clear findings and the SQL behind each.
+
+  - id: qa-sdet
+    name: QA and test automation engineer
+    group: Software
+    match: [sdet, qa engineer, quality engineer, quality assurance, test engineer, test automation, software engineer in test, automation engineer, qa automation, tester]
+    about: "Finds problems before users do: writes automated tests, builds test systems, and checks software against what it should do."
+    required: [testing, python, git]
+    preferred: [typescript-react, docker, web-apis, linux]
+    onet: ["15-1253.00"]
+    proof: An automated test suite for a real open-source web app, running on every change with GitHub Actions.
+
+  - id: devops-sre
+    name: DevOps, SRE and platform engineer
+    group: Software
+    match: [devops, site reliability, sre, platform engineer, platform engineering, infrastructure engineer, cloud engineer, reliability engineer, build engineer, release engineer, systems engineer, kubernetes]
+    about: "Keeps software running: builds deployment pipelines, cloud infrastructure and monitoring, and responds when things break."
+    required: [linux, docker, cloud, git, python]
+    preferred: [system-design, computer-systems, testing]
+    onet: ["15-1299.08"]
+    proof: An app deployed with infrastructure as code, automatic deploys, monitoring and an alert, with a short incident write-up from a test failure.
+
+  - id: frontend
+    name: Frontend engineer
+    group: Software
+    match: [frontend, front end, front-end, ui engineer, web developer, react developer, javascript developer, web engineer]
+    about: Builds what users see and click in the browser, fast and accessible, usually with TypeScript and React.
+    required: [typescript-react, git, web-apis]
+    preferred: [testing, system-design]
+    esco: web developer
+    onet: ["15-1254.00"]
+    proof: A polished web app with a real user, accessible and fast, with tests.
+
+  - id: fullstack
+    name: Full-stack engineer
+    group: Software
+    match: [full stack, fullstack, full-stack, product engineer, founding engineer]
+    about: Builds whole features, from the database and API to the screen.
+    required: [typescript-react, web-apis, sql, git]
+    preferred: [python, docker, cloud, testing, llm-apps]
+    onet: ["15-1252.00"]
+    proof: A deployed web app with sign-in, a database and one feature people use, with tests and automatic deploys.
+
+  - id: backend
+    name: Backend engineer
+    group: Software
+    match: [backend, back end, back-end, server engineer, api engineer, python developer, python engineer, golang, go developer, java developer, node developer, nodejs developer, distributed systems]
+    about: Builds the servers, APIs and databases behind apps, and makes them correct, fast and reliable.
+    required: [web-apis, sql, git, linux, system-design]
+    preferred: [python, docker, cloud, testing, computer-systems]
+    esco: software developer
+    onet: ["15-1252.00"]
+    proof: An API with a database, tests, documentation and a load test, deployed somewhere people can call it.
+
+  - id: software-engineer
+    name: Software engineer (general)
+    group: Software
+    match: [software engineer, software developer, software development engineer, sde, swe, member of technical staff, mts, programmer, application developer, application engineer, developer, new grad, graduate engineer]
+    about: Writes and maintains software in a team. Entry-level hiring usually tests coding, problem solving and the basics of how systems work.
+    required: [python, dsa, git, sql, web-apis]
+    preferred: [system-design, docker, cloud, testing, computer-systems]
+    esco: software developer
+    onet: ["15-1252.00"]
+    proof: Two or three finished projects on GitHub with tests and a clear README, plus steady practice on coding problems.
+
+  # ---- Job families outside engineering (v4). They come after the engineering roles, so "Sales Engineer"
+  # or "Data Analyst" stay where they were. Their skills are not in the hand-made catalog: the AI skill
+  # analysis ("Skills you need") researches them for each user. kind: family marks these.
+  - id: sales
+    name: Sales and business development
+    group: Business
+    kind: family
+    match: [sales, account executive, account manager, business development, bdr, sdr, inside sales, key account, relationship manager, territory manager, partnerships manager, presales, pre sales, channel manager]
+    about: Finds customers, explains what the company sells, and closes deals. Pay often has a fixed part and a bonus.
+    required: []
+    preferred: []
+    onet: ["41-4012.00"]
+    proof: A short sales pitch and a record of results (targets met, deals, calls), or a mock discovery call written up.
+
+  - id: customer-support
+    name: Customer support and success
+    group: Business
+    kind: family
+    match: [customer support, customer success, customer service, support specialist, support agent, support associate, technical support, help desk, helpdesk, service desk, client services, call center, customer experience, customer care]
+    about: Helps customers solve problems, by chat, email or phone, and keeps them happy so they stay.
+    required: []
+    preferred: []
+    onet: ["43-4051.00"]
+    proof: Written answers to a few real support questions, and how you would measure customer happiness.
+
+  - id: marketing
+    name: Marketing and communications
+    group: Business
+    kind: family
+    match: [marketing, growth manager, growth marketer, seo, sem, content marketing, brand manager, social media, performance marketing, community manager, demand generation, public relations, communications manager, digital marketing]
+    about: Gets the right people to know, like and choose a product, through content, ads, social media, events and PR.
+    required: []
+    preferred: []
+    onet: ["11-2021.00"]
+    proof: A small campaign you ran (even for a club or friend's shop) with what it cost and what it brought.
+
+  - id: product
+    name: Product and project management
+    group: Business
+    kind: family
+    match: [product manager, product owner, program manager, project manager, scrum master, delivery manager, product lead, project coordinator, pmo]
+    about: Decides what to build or deliver, plans the work with the team, and makes sure it ships on time.
+    required: []
+    preferred: []
+    onet: ["11-9199.00"]
+    proof: "A one-page plan for a product idea: the problem, who has it, what to build first and how to measure success."
+
+  - id: finance
+    name: Finance and accounting
+    group: Business
+    kind: family
+    match: [finance, financial, accountant, accounting, accounts payable, accounts receivable, controller, treasury, tax, audit, auditor, payroll, bookkeeper, credit analyst, risk analyst, investment, chartered accountant]
+    about: "Keeps the money side correct: books, reports, budgets, tax and audits, and helps leaders decide with numbers."
+    required: []
+    preferred: []
+    onet: ["13-2011.00"]
+    proof: A clean model or report in a spreadsheet (budget, cash flow, or a company's results explained).
+
+  - id: hr
+    name: HR and recruiting
+    group: Business
+    kind: family
+    match: [recruiter, recruiting, talent acquisition, candidate experience, human resources, hr, hrbp, people partner, people operations, talent partner, learning and development, compensation, benefits]
+    about: Hires people, looks after them at work, and runs pay, policies and training.
+    required: []
+    preferred: []
+    onet: ["13-1071.00"]
+    proof: "A hiring plan for one role: the job ad, the interview questions and how you would score answers."
+
+  - id: legal
+    name: Legal and compliance
+    group: Business
+    kind: family
+    match: [legal, lawyer, attorney, counsel, paralegal, compliance, anti money laundering, money laundering, aml, kyc, privacy officer, contracts manager, company secretary, advocate]
+    about: Reads and writes contracts, keeps the company within the law, and handles disputes and rules.
+    required: []
+    preferred: []
+    onet: ["23-1011.00"]
+    proof: A plain-English summary of a real public contract or regulation, and the risks you see.
+
+  - id: healthcare
+    name: Healthcare
+    group: Care and education
+    kind: family
+    match: [nurse, nursing, doctor, physician, pharmacist, pharmacy, medical, clinical, healthcare, therapist, physiotherapist, dentist, dental, caregiver, care assistant, lab technician, radiographer, psychologist, counsellor, counselor, dietitian, veterinary]
+    about: Cares for patients and keeps people healthy, in hospitals, clinics, pharmacies and homes. Most roles need a licence.
+    required: []
+    preferred: []
+    onet: ["29-1141.00"]
+    proof: Your licence or course, and supervised hours or placements written up.
+
+  - id: education
+    name: Teaching and training
+    group: Care and education
+    kind: family
+    match: [teacher, tutor, lecturer, professor, instructor, trainer, teaching, education, curriculum, academic, faculty, instructional designer, learning designer, coach]
+    about: Helps people learn, in schools, colleges, companies and online.
+    required: []
+    preferred: []
+    onet: ["25-2031.00"]
+    proof: A lesson you planned and taught (or recorded), with how you checked that people learned.
+
+  - id: design
+    name: Design and creative
+    group: Creative and media
+    kind: family
+    match: [designer, design lead, ux, ui ux, user experience, graphic, illustrator, motion, visual design, product design, creative director, art director, animator, 3d artist, video editor]
+    about: Makes products, brands and media look good and work well for people.
+    required: []
+    preferred: []
+    onet: ["27-1024.00"]
+    proof: A portfolio of three projects, each with the problem, your process and the result.
+
+  - id: writing-media
+    name: Writing and media
+    group: Creative and media
+    kind: family
+    match: [writer, copywriter, editor, content writer, journalist, technical writer, content strategist, translator, proofreader, content creator, producer, reporter]
+    about: Writes, edits and produces words, audio and video for readers, viewers and customers.
+    required: []
+    preferred: []
+    onet: ["27-3043.00"]
+    proof: Five published or sample pieces in the style of the jobs you want.
+
+  - id: hospitality-retail
+    name: Hospitality and retail
+    group: Operations and trades
+    kind: family
+    match: [restaurant, bakery, cafe, kitchen, catering, food, salon, beauty, chef, cook, barista, hotel, hospitality, retail, store manager, cashier, front desk, housekeeping, waiter, bartender, travel consultant, event manager, store associate]
+    about: Serves customers in shops, hotels, restaurants and travel, and runs those places day to day.
+    required: []
+    preferred: []
+    onet: ["41-2031.00"]
+    proof: References from past customer-facing work, or a short plan for running a busy shift.
+
+  - id: skilled-trades
+    name: Skilled trades and field work
+    group: Operations and trades
+    kind: family
+    match: [electrician, plumber, technician, mechanic, welder, carpenter, driver, delivery, construction, maintenance, machinist, hvac, installer, operator, fitter, forklift, site supervisor]
+    about: Builds, fixes, installs and moves things, often with a trade certificate.
+    required: []
+    preferred: []
+    onet: ["47-2111.00"]
+    proof: Your certificate or apprenticeship, and photos or notes of jobs you completed.
+
+  - id: operations
+    name: Operations, supply chain and business analysis
+    group: Operations and trades
+    kind: family
+    match: [operations, supply chain, logistics, procurement, purchasing, warehouse, inventory, fulfillment, fleet, dispatcher, sourcing, vendor manager, business analyst, strategy, consultant, analyst, planner]
+    about: "Keeps the business running smoothly: buying, stock, delivery, processes and the numbers behind them."
+    required: []
+    preferred: []
+    onet: ["13-1081.00"]
+    proof: A process you improved, with the before and after numbers, or a case study written up.
+
+  - id: admin
+    name: Administration and office support
+    group: Operations and trades
+    kind: family
+    match: [administrative, admin assistant, office manager, executive assistant, receptionist, data entry, office assistant, secretary, virtual assistant, coordinator, clerk]
+    about: "Keeps offices and leaders organised: calendars, documents, data and communication."
+    required: []
+    preferred: []
+    onet: ["43-6014.00"]
+    proof: Speed and accuracy tests (typing, spreadsheets), and references.

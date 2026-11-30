@@ -1,0 +1,42 @@
+# Once a week: check every learning link, read GitHub activity for listed repositories,
+# download the official skill lists (O*NET, ESCO, Indeed Hiring Lab) and run a deep job search
+# for market numbers. The results are saved into web/data/ and the site is published again.
+# Nothing personal is involved: it uses the example settings and only public data.
+name: Weekly data refresh
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays, 03:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .data-cache
+          key: jobkit-data-${{ github.run_id }}
+          restore-keys: jobkit-data-
+      - name: Refresh data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build_data.py --refresh --cache .data-cache
+      - name: Save the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add web/data
+          git diff --cached --quiet || git commit -m "Weekly data refresh"
+          git push
+      - name: Publish the site again
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main || echo "Run 'Publish the web app' by hand if this did not start."

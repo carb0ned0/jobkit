@@ -1,0 +1,14 @@
+{
+  "name": "JobKit",
+  "short_name": "JobKit",
+  "description": "Find jobs, make honest resumes, and learn the skills employers ask for.",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0f14",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

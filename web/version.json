@@ -1,0 +1,12 @@
+{
+  "version": "5.2.0",
+  "date": "2026-11-30",
+  "notes": [
+    "AI activity: running tasks come first, each task shows the connection and model that answers, finished tasks fold to one line, and filters for running and failed tasks. Click outside the panel or press Escape to close it.",
+    "A new Workflow page: one clear list of steps with Auto / Wait for me / Off on each card, a progress bar, the AI that answers, your turn shown right under the step, and a timeline of what happened.",
+    "Kinds of job for everyone: add any job of your own, its title words and AI suggestions, from Settings, Job market, Jobs or Welcome. The search follows them.",
+    "One-click updates for copies made with git clone: JobKit checks GitHub, shows a box when a new version is ready, downloads it, restarts and shows what is new. Your data is never touched.",
+    "Thinking effort really works now: Claude gets an effort level, Gemini 3 a thinking level, Codex its effort. Check thinking works shows the difference.",
+    "Buttons: larger tap targets on small \u00d7 and ? buttons, busy buttons keep their size, and every page was checked for buttons that do nothing."
+  ]
+}

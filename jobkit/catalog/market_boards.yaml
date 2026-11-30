@@ -1,0 +1,70 @@
+# Extra company job boards read by a deep search (Learn > Refresh market data, or `python3 -m jobkit find --deep`).
+# They widen the sample used to measure demand. Your own list in job_preferences.yaml is always read too.
+# Found with `python3 -m jobkit boards`. A board that stops answering is skipped and reported.
+
+boards:
+  - {name: "1X", ats: ashby, slug: "1x"}
+  - {name: "Abridge", ats: ashby, slug: "abridge"}
+  - {name: "Affirm", ats: greenhouse, slug: "affirm"}
+  - {name: "Agility Robotics", ats: greenhouse, slug: "agilityrobotics"}
+  - {name: "Airbyte", ats: ashby, slug: "airbyte"}
+  - {name: "Airtable", ats: greenhouse, slug: "airtable"}
+  - {name: "Amplitude", ats: ashby, slug: "amplitude"}
+  - {name: "Apptronik", ats: greenhouse, slug: "apptronik"}
+  - {name: "Asana", ats: greenhouse, slug: "asana"}
+  - {name: "Attentive", ats: greenhouse, slug: "attentive"}
+  - {name: "Baseten", ats: ashby, slug: "baseten"}
+  - {name: "Bland AI", ats: ashby, slug: "bland"}
+  - {name: "Braze", ats: greenhouse, slug: "braze"}
+  - {name: "Brex", ats: greenhouse, slug: "brex"}
+  - {name: "Chime", ats: greenhouse, slug: "chime"}
+  - {name: "Cloudflare", ats: greenhouse, slug: "cloudflare"}
+  - {name: "Cohere", ats: ashby, slug: "cohere"}
+  - {name: "Decagon", ats: ashby, slug: "decagon"}
+  - {name: "Dexterity", ats: lever, slug: "dexterity"}
+  - {name: "Dialpad", ats: greenhouse, slug: "dialpad"}
+  - {name: "Discord", ats: greenhouse, slug: "discord"}
+  - {name: "Dropbox", ats: greenhouse, slug: "dropbox"}
+  - {name: "Figma", ats: greenhouse, slug: "figma"}
+  - {name: "Figure", ats: greenhouse, slug: "figure"}
+  - {name: "Fireworks AI", ats: ashby, slug: "fireworks"}
+  - {name: "Hume AI", ats: greenhouse, slug: "humeai"}
+  - {name: "Instacart", ats: greenhouse, slug: "instacart"}
+  - {name: "Intercom", ats: greenhouse, slug: "intercom"}
+  - {name: "Iterable", ats: ashby, slug: "iterable"}
+  - {name: "Klaviyo", ats: greenhouse, slug: "klaviyo"}
+  - {name: "Klaviyo", ats: ashby, slug: "klaviyo"}
+  - {name: "Lightmatter", ats: greenhouse, slug: "lightmatter"}
+  - {name: "Linear", ats: ashby, slug: "linear"}
+  - {name: "Locus Robotics", ats: greenhouse, slug: "locusrobotics"}
+  - {name: "Lyft", ats: greenhouse, slug: "lyft"}
+  - {name: "Modal", ats: ashby, slug: "modal"}
+  - {name: "Nuro", ats: greenhouse, slug: "nuro"}
+  - {name: "Otter.ai", ats: greenhouse, slug: "otterai"}
+  - {name: "Perplexity", ats: ashby, slug: "perplexity"}
+  - {name: "Physical Intelligence", ats: ashby, slug: "physicalintelligence"}
+  - {name: "Pinecone", ats: ashby, slug: "pinecone"}
+  - {name: "Pinterest", ats: greenhouse, slug: "pinterest"}
+  - {name: "Plaid", ats: ashby, slug: "plaid"}
+  - {name: "Ramp", ats: ashby, slug: "ramp"}
+  - {name: "Reddit", ats: greenhouse, slug: "reddit"}
+  - {name: "Replicant", ats: ashby, slug: "replicant"}
+  - {name: "Replit", ats: ashby, slug: "replit"}
+  - {name: "Robinhood", ats: greenhouse, slug: "robinhood"}
+  - {name: "Scale AI", ats: greenhouse, slug: "scaleai"}
+  - {name: "Sierra", ats: ashby, slug: "sierra"}
+  - {name: "Skydio", ats: ashby, slug: "skydio"}
+  - {name: "Speechmatics", ats: greenhouse, slug: "speechmatics"}
+  - {name: "Standard Bots", ats: ashby, slug: "standardbots"}
+  - {name: "Tailscale", ats: greenhouse, slug: "tailscale"}
+  - {name: "Turing", ats: greenhouse, slug: "turing"}
+  - {name: "Wayve", ats: ashby, slug: "wayve"}
+  - {name: "Webflow", ats: ashby, slug: "webflow"}
+  - {name: "Writer", ats: ashby, slug: "writer"}
+  - {name: "Yotpo", ats: greenhouse, slug: "yotpo"}
+  - {name: "Zilliz", ats: lever, slug: "zilliz"}
+  - {name: "Zoox", ats: lever, slug: "zoox"}
+
+# Starter names for "coverage that grows": employers from many industries (India first, then worldwide).
+# Only names: each run checks a few for a public job board and keeps the ones that answer.
+seeds: [Razorpay, CRED, Meesho, Zomato, Swiggy, PhonePe, Groww, Zepto, Urban Company, upGrad, Unacademy, Lenskart, Nykaa, Freshworks, Postman, BrowserStack, Chargebee, InMobi, Dream11, ShareChat, Licious, Rapido, Delhivery, Cars24, Spinny, Udaan, Slice, Jupiter, Fi Money, Khatabook, OkCredit, Zeta, Juspay, Ather Energy, Ola Electric, MPL, Games24x7, Paytm, PolicyBazaar, Practo, Pharmeasy, Tata 1mg, Cult.fit, HealthifyMe, Vedantu, Eruditus, Simplilearn, Scaler, Classplus, Leap, Uni Cards, Smallcase, Zerodha, Acko, Digit Insurance, Rupeek, Navi, OYO, MakeMyTrip, Ixigo, Bounce, Yulu, BluSmart, Dunzo, BigBasket, Blinkit, FirstCry, Mamaearth, boAt, Sugar Cosmetics, Bewakoof, Urbanic, Pepperfry, Livspace, NoBroker, Housing.com, Airbnb, Stripe, Shopify, Duolingo, Canva, Spotify, Coursera, Instacart, DoorDash, Lyft, Robinhood, Wise, Revolut, Monzo, Deliveroo, HelloFresh, Zalando, Booking.com, HubSpot, Zendesk, Grammarly, Calendly, Gusto, Rippling, Deel, Remote, Oyster, Toast, Squarespace, Wix, Etsy, Pinterest, Reddit, Quora, Medium, Patreon, Kickstarter, Eventbrite, Udemy, Babbel, Headspace, Calm, Peloton, Strava, Allbirds, Warby Parker, Glossier, Sweetgreen, Chobani, Oatly, Lush, Patagonia, IKEA, H&M, Decathlon, Uniqlo, Marriott, Hilton, Accor, Expedia, Agoda, Klook, GetYourGuide, Grab, Gojek, Sea, Shopee, Lazada, Tokopedia, Careem, Talabat, Noon, Jumia, Flutterwave, Paystack, Mercado Libre, Nubank, Rappi, Kavak, Glovo, Bolt, Wolt, Klarna, N26, Trade Republic, Personio, Celonis, Miro, Notion, Asana, Atlassian, Intercom, Typeform, Hotjar, Pleo, Qonto, Doctolib, Alan, BlaBlaCar, Back Market, Vinted, Bumble, Hinge, Tinder, Match Group, Nextdoor, Yelp, Thumbtack, Angi, Opendoor, Zillow, Redfin, Compass, Carvana, Vroom, Turo, Getaround, Lime, Bird, Tier, Voi]

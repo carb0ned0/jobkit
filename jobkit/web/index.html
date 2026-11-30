@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="jobkit-token" content="__TOKEN__">
+<meta name="referrer" content="no-referrer">
+<title>JobKit</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">J</span>JobKit</a>
+    <nav id="nav" aria-label="Main">
+      <a href="#/" data-nav="overview">Overview</a>
+      <a href="#/jobs" data-nav="jobs">Jobs</a>
+      <a href="#/pipeline" data-nav="pipeline">Applications</a>
+      <div class="nav-label">Learn</div>
+      <a href="#/learn" data-nav="market">Job market</a>
+      <a href="#/learn/plan" data-nav="plan">My learning plan</a>
+      <a href="#/learn/skills" data-nav="skills">Skills</a>
+      <a href="#/learn/library" data-nav="library">Resource library</a>
+      <div class="nav-label">You</div>
+      <a href="#/profile" data-nav="profile">Master CV</a>
+      <a href="#/settings" data-nav="settings">Search settings</a>
+      <a href="#/help" data-nav="help">Help</a>
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1"><p class="muted pad">Loading…</p></main>
+</div>
+<div id="tasks" class="tasks" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="drawer" class="drawer" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<script src="/static/app.js" type="module"></script>
+</body>
+</html>

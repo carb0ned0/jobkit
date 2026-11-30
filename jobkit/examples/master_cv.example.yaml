@@ -1,0 +1,102 @@
+# MASTER CV: every true fact about your work. Every tailored resume is built only from this file.
+# This is an EXAMPLE for a made-up person. Replace it with your own facts on the Master CV page.
+#
+# confidence on each line:
+#   ready        you can talk about it for two minutes without notes. Resumes use it.
+#   study-first  true, but you would struggle with detailed questions. Resumes skip it.
+#   needs-input  a fact is missing (see `question`). Resumes skip it.
+# Never write an employer's internal system names, client names, internal web addresses or code here.
+
+person:
+  name: Asha Example
+  email: asha@example.com
+  phone: "+91-90000-00000"
+  city: "Pune, India"
+  links:
+    - {label: GitHub, url: "https://github.com/example", show: "github.com/example"}
+    - {label: LinkedIn, url: "https://www.linkedin.com/in/example", show: "linkedin.com/in/example"}
+
+summaries:
+  ai: >-
+    Computer science graduate (2025) who builds small AI tools in Python and measures whether they help.
+    Built a document question-answering app used by 40 classmates and a tested FastAPI backend.
+
+experience:
+  - id: intern
+    company: Example Analytics
+    title: Software Engineering Intern
+    location: "Pune, India"
+    dates: "Jan 2025 – Jun 2025"
+    bullets:
+      - id: intern-api
+        label: "Reporting API"
+        text: >-
+          Built a reporting API in Python (FastAPI, PostgreSQL) that replaced a weekly manual spreadsheet,
+          with 60 automated tests.
+        confidence: ready
+        tags: [built, backend, testing]
+        prepare: "Why FastAPI? How did you design the tables? What do the tests cover?"
+      - id: intern-dashboard
+        label: "Dashboard speed"
+        text: Cut the dashboard's load time from 9 seconds to 2 seconds by adding database indexes and caching.
+        confidence: study-first
+        tags: [results, database]
+        prepare: "How did you find the slow query? What is an index?"
+      - id: intern-users
+        label: "Adoption"
+        text: The API is used by __ analysts every week.
+        confidence: needs-input
+        tags: [results]
+        question: "How many analysts use it?"
+
+projects:
+  - id: doc-qa
+    name: DocQA
+    tagline: "question answering over class notes"
+    text: >-
+      Built a web app that answers questions over a class's notes with cited sources, using embeddings,
+      a vector search and an LLM API; 40 classmates used it before exams.
+    tech: "Python, FastAPI, pgvector, React"
+    links:
+      - {label: Code, url: "https://github.com/example/docqa"}
+    confidence: ready
+    tags: [built, llm, rag]
+  - id: tiny-shell
+    name: TinyShell
+    tagline: "a Unix shell in C"
+    text: Wrote a small Unix shell in C with pipes, redirection and background jobs.
+    tech: "C, POSIX"
+    links:
+      - {label: Code, url: "https://github.com/example/tinyshell"}
+    confidence: ready
+    tags: [systems]
+
+education:
+  - id: college
+    school: Example Institute of Technology
+    degree: "BTech, Computer Science"
+    location: "Pune, India"
+    dates: "2021 – 2025"
+    courses: Data Structures, Operating Systems, Databases, Machine Learning
+
+publications: []
+
+certifications:
+  - {id: ml-spec, name: "Machine Learning Specialization", by: DeepLearning.AI, url: "https://www.coursera.org/specializations/machine-learning-introduction"}
+
+answers:
+  - {question: "Notice period", answer: "Immediately available."}
+  - {question: "Why are you looking?", answer: "I want to build AI products full time and keep learning from a strong team."}
+
+skills:
+  - {name: Python, group: Languages, level: used}
+  - {name: C, group: Languages, level: used}
+  - {name: SQL, group: Languages, level: used, aliases: [PostgreSQL]}
+  - {name: JavaScript, group: Languages, level: course}
+  - {name: FastAPI, group: Web and backend, level: used, aliases: [REST APIs]}
+  - {name: React, group: Web and backend, level: course}
+  - {name: Retrieval-augmented generation, group: AI and ML, level: used, aliases: [RAG, embeddings, vector search]}
+  - {name: Machine learning, group: AI and ML, level: course}
+  - {name: Git, group: Tools, level: used, aliases: [GitHub]}
+  - {name: Linux, group: Tools, level: used}
+  - {name: Docker, group: Tools, level: course}
