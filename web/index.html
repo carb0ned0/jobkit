@@ -13,6 +13,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JobKit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="favicon.svg">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -34,6 +38,7 @@
     <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h0"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h0"/></symbol>
     <symbol id="i-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 13 7 5h10l2 8v6H5v-6Z"/></symbol>
@@ -100,7 +105,10 @@
     <div class="banner daily" id="daily-banner" role="region" aria-label="Today's research" hidden></div>
     <header class="topbar" id="topbar">
       <button class="ghost icon only-sm" id="menu" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+      <a class="tb-back" id="tb-back" href="#/" hidden><svg aria-hidden="true"><use href="#i-chev"/></svg><span id="tb-back-label">Back</span></a>
       <span class="crumb" id="crumb"></span>
+      <span class="tb-title" id="tb-title" aria-hidden="true"></span>
+      <button class="ghost icon tb-search" id="tb-search" aria-label="Search pages, jobs and courses" title="Search (Ctrl+K)"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
       <button class="activity-pill idle" id="activity-pill" aria-label="AI activity" hidden></button>
       <button class="ai-chip" id="ai-chip" aria-haspopup="dialog" data-state="off"><span class="dot"></span><span>AI</span></button>
     </header>
@@ -108,12 +116,13 @@
   </div>
 </div>
 <nav class="bottombar" id="bottombar" aria-label="Quick menu">
-  <a href="#/" data-nav="home"><svg><use href="#i-home"/></svg>Home</a>
-  <a href="#/workflow" data-nav="workflow"><svg><use href="#i-flow"/></svg>Workflow</a>
-  <a href="#/jobs" data-nav="jobs"><svg><use href="#i-jobs"/></svg>Jobs</a>
-  <a href="#/learn" data-nav="learn"><svg><use href="#i-learn"/></svg>Learn</a>
-  <button id="more" aria-controls="side"><svg><use href="#i-menu"/></svg>More</button>
+  <a href="#/" data-nav="home"><span class="bb-ic"><svg aria-hidden="true"><use href="#i-home"/></svg></span><span class="bb-l">Home</span></a>
+  <a href="#/workflow" data-nav="workflow"><span class="bb-ic"><svg aria-hidden="true"><use href="#i-flow"/></svg></span><span class="bb-l">Workflow</span></a>
+  <a href="#/jobs" data-nav="jobs"><span class="bb-ic"><svg aria-hidden="true"><use href="#i-jobs"/></svg></span><span class="bb-l">Jobs</span></a>
+  <a href="#/learn" data-nav="learn"><span class="bb-ic"><svg aria-hidden="true"><use href="#i-learn"/></svg></span><span class="bb-l">Learn</span></a>
+  <button type="button" id="more" aria-haspopup="dialog" aria-expanded="false"><span class="bb-ic"><svg aria-hidden="true"><use href="#i-grid"/></svg></span><span class="bb-l">More</span></button>
 </nav>
+<div id="route-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 <div id="tasks" class="tasks" aria-live="polite"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="drawer" class="drawer" hidden role="dialog" aria-modal="true"></div>

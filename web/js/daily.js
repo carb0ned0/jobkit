@@ -38,8 +38,8 @@ export async function check() {
   if (!due && !libDue) { bar.hidden = true; return; }
   const h = hoursSinceResearch();
   bar.innerHTML = String(html`<span class="ic" data-area="market">${icon("compass")}</span><div><strong>Today's research</strong> <span class="faint small">${due ? (h === Infinity ? "The market has not been researched yet." : `Market last researched ${Math.round(h / 24) >= 1 ? `${Math.round(h / 24)} day(s)` : `${Math.round(h)} hours`} ago.`) : ""} ${libDue ? `Your library has ${gaps} gap${gaps === 1 ? "" : "s"} in what your plan needs.` : ""}</span></div>
-    ${due ? html`<button class="small primary" data-d="market">${icon("search")} Research the market</button>` : ""}${libDue ? html`<button class="small" data-d="library">${icon("shelf")} Grow my library</button>` : ""}
-    <button class="small ghost" data-d="later">Later</button><button class="small ghost" data-d="skip">Not today</button>
+    ${due ? html`<button class="small primary" data-d="market">${icon("search")} <span>Research<span class="wide-only"> the market</span></span></button>` : ""}${libDue ? html`<button class="small" data-d="library">${icon("shelf")} <span class="wide-only">Grow my library</span><span class="narrow-only">Library</span></button>` : ""}
+    <button class="small ghost wide-only" data-d="later">Later</button><button class="small ghost wide-only" data-d="skip">Not today</button><button class="small ghost icon narrow-only" data-d="later" aria-label="Hide for now">${icon("close")}</button>
     <label class="check small"><input type="checkbox" data-d="auto" ${c.auto ? "checked" : ""}> research the market by itself each day</label>`);
   bar.hidden = false;
   bar.onclick = async (e) => {

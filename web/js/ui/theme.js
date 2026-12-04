@@ -41,11 +41,17 @@ export function apply() {
   root.dataset.theme = dark ? "dark" : "light";
   root.dataset.density = u.density;
   root.classList.toggle("reduce-motion", u.motion === "reduce" || (u.motion === "system" && matchMedia("(prefers-reduced-motion: reduce)").matches));
-  root.classList.toggle("rail", !!u.rail);
+  root.classList.toggle("rail", !!u.rail || medium()); // tablets and small windows always get the rail
   const rb = typeof document !== "undefined" && document.getElementById("rail");
   if (rb) { rb.setAttribute("aria-label", u.rail ? "Expand the menu" : "Collapse the menu"); rb.setAttribute("aria-expanded", String(!u.rail)); }
   root.style.fontSize = `${Math.max(85, Math.min(125, Number(u.text) || 100))}%`;
   for (const [k, v] of Object.entries(palette(u.seed, dark))) root.style.setProperty(k, v);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121318" : "#fafaff");
+  // the browser and phone status bar take the top bar's colour (both metas: the media one that matches wins)
+  const bar = getComputedStyle(root).getPropertyValue("--bg").trim() || (dark ? "#121318" : "#fafaff");
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bar));
 }
+// Window size classes: compact (phones) < 600 px, medium 600 to 1023 px (rail), expanded from 1024 px.
+const MEDIUM = "(min-width: 600px) and (max-width: 1023px)";
+const medium = () => typeof matchMedia !== "undefined" && matchMedia(MEDIUM).matches;
+if (typeof matchMedia !== "undefined") matchMedia(MEDIUM).addEventListener("change", () => apply());
 if (typeof matchMedia !== "undefined") matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (ui().mode === "system") apply(); });

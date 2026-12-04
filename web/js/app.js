@@ -16,6 +16,7 @@ import { setProxy } from "./core/sources.js";
 import { applyCustomRoles } from "./custom-roles.js";
 import { markMenu } from "./journey.js";
 import { setupNav, markMore } from "./ui/nav.js";
+import * as shell from "./ui/shell.js";
 import * as daily from "./daily.js";
 
 // [pattern, module, function, menu item, title]
@@ -70,6 +71,10 @@ export async function render() {
     S.pageArea = navLink?.dataset.area || "home";
     S.pageIcon = navLink?.querySelector("use")?.getAttribute("href")?.replace("#i-", "") || "home";
     document.body.dataset.area = S.pageArea;
+    // the bottom bar (phones): the tab this page belongs to; pages outside the four tabs light up More
+    const tab = nav === "workflow" ? "workflow" : { home: "home", jobs: "jobs", apps: "jobs", learn: "learn" }[S.pageArea] || "more";
+    $$("#bottombar a").forEach((a) => { const on = a.dataset.nav === tab; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    $("#more").classList.toggle("on", tab === "more");
     document.title = `${title} · JobKit`;
     $main.onclick = $main.oninput = $main.onchange = $main.onsubmit = $main.onkeydown = null;
     clearListeners();
@@ -85,6 +90,7 @@ export async function render() {
       $main.onclick = (e) => { if (e.target.closest("[data-act=retry]")) render(); };
     }
     markAIButtons();
+    shell.refresh({ announce: true, title });
     $main.focus({ preventScroll: true });
     return;
   }
@@ -103,6 +109,7 @@ $("#menu").addEventListener("click", toggleMenu);
 $("#more").addEventListener("click", toggleMenu);
 $("#rail").addEventListener("click", () => theme.save({ rail: !theme.ui().rail }));
 setupNav();
+shell.setup();
 document.addEventListener("click", (e) => { if ($(".side").classList.contains("open") && !e.target.closest(".side,#menu,#more")) $(".side").classList.remove("open"); });
 
 // Buttons that need the AI show why they cannot run right now (key refused, rate limit, offline).
@@ -124,7 +131,8 @@ function showActiveTab() {
     if (b.left < a.left || b.right > a.right) tabs.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
   }
 }
-new MutationObserver(() => { markAIButtons(); showActiveTab(); }).observe($main, { childList: true });
+let shellFrame = 0;
+new MutationObserver(() => { markAIButtons(); showActiveTab(); cancelAnimationFrame(shellFrame); shellFrame = requestAnimationFrame(() => shell.refresh()); }).observe($main, { childList: true });
 
 // ------------------------------------------------------------ updates
 async function announceUpdate() {
