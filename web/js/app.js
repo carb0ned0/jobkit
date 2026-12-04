@@ -114,7 +114,16 @@ export function markAIButtons() {
   });
 }
 document.addEventListener("ai-status", markAIButtons);
-new MutationObserver(() => markAIButtons()).observe($main, { childList: true });
+// On a phone a row of tabs scrolls sideways: keep the chosen tab in view.
+function showActiveTab() {
+  for (const tabs of $main.querySelectorAll(".tabs")) {
+    const on = tabs.querySelector(".on");
+    if (!on || tabs.scrollWidth <= tabs.clientWidth) continue;
+    const a = tabs.getBoundingClientRect(), b = on.getBoundingClientRect();
+    if (b.left < a.left || b.right > a.right) tabs.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+  }
+}
+new MutationObserver(() => { markAIButtons(); showActiveTab(); }).observe($main, { childList: true });
 
 // ------------------------------------------------------------ updates
 async function announceUpdate() {

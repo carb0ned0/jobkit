@@ -64,3 +64,68 @@ test("a lone closing fence shows nothing", () => {
 test("splitFences puts each fence on its own line", () => {
   assert.deepEqual(splitFences("Example: ```py\nx\n```"), ["Example:", "```py", "x", "```"]);
 });
+
+// Long AI answers used to freeze phones: some patterns took seconds (or crashed) on one long line.
+test("very long or unusual text renders fast (no freeze on phones)", async () => {
+  const { render: md } = await import("../../web/js/ui/markdown.js");
+  const N = 100000, S = " ".repeat(N);
+  const cases = {
+    "a long line": "word ".repeat(N / 5),
+    "a fence after a long line": "x ".repeat(N / 2) + "```python\nprint(1)\n```",
+    "many backticks": "`".repeat(N) + "x" + "`".repeat(N - 1),
+    "a ladder of backtick runs": Array.from({ length: 440 }, (_, i) => "`".repeat(i + 1) + "a").join(""),
+    "many spaces before a fence": "a" + S + "b ```py\nx\n```",
+    "a heading with many spaces": "# x" + S + "y",
+    "a heading with many hashes": "# " + "#".repeat(N) + "x",
+    "a table rule line of spaces": "a | b\n" + S + "x",
+    "many unclosed brackets": "[".repeat(N),
+    "many unclosed bold marks": "**a ".repeat(N / 4),
+    "many unclosed underscores": "__a ".repeat(N / 4),
+    "quotes nested very deep": ">".repeat(N) + "x",
+    "quote marks with spaces": "> ".repeat(N / 2) + "x",
+    "blank lines inside code": "```\na" + "\n".repeat(N) + "b\n```",
+    "a code line of spaces": "```\na" + S + "``" + S + "x\n```",
+    "a very long code block": "```\n" + "x = 1\n".repeat(150000) + "```",
+  };
+  for (const [name, src] of Object.entries(cases)) {
+    const t = performance.now();
+    const h = md(src);
+    const ms = performance.now() - t;
+    assert.equal(typeof h, "string");
+    assert.ok(ms < 400, `${name} took ${Math.round(ms)} ms`);
+  }
+});
+
+test("the fast scans give exactly what the old patterns gave", async () => {
+  const { fenceAtEnd, heading, isTableRule } = await import("../../web/js/ui/markdown.js");
+  const MID = /^(.*?\S.*?)\s*(`{3,}|~{3,})([\w+#.-]*)\s*$/;
+  const HEAD = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+  const RULE = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(l) || /^\s*\|\s*:?-{2,}:?\s*\|\s*$/.test(l);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const gen = (alpha, max) => Array.from({ length: Math.floor(rnd() * max) }, () => alpha[Math.floor(rnd() * alpha.length)]).join("");
+  for (let n = 0; n < 20000; n++) {
+    const a = gen(["`", "`", "~", " ", "a", "p", "#", ".", "-", "\u2028", "\u00a0"], 16), m = a.match(MID);
+    assert.deepEqual(fenceAtEnd(a), m ? [m[1], m[2], m[3]] : null, JSON.stringify(a));
+    const b = gen(["#", "#", " ", "a", "\u2028", "\u00a0"], 14), h = b.match(HEAD);
+    assert.deepEqual(heading(b), h ? [h[1], h[2]] : null, JSON.stringify(b));
+    const c = gen(["|", "-", "-", ":", " ", "x"], 14);
+    assert.equal(isTableRule(c), RULE(c), JSON.stringify(c));
+  }
+  for (const [line, want] of [["Run this: ```python", ["Run this:", "```", "python"]], ["````", ["`", "```", ""]], ["a ``", null], ["no fence", null]]) assert.deepEqual(fenceAtEnd(line), want, line);
+  assert.deepEqual(heading("## Title ##"), ["##", "Title"]);
+  assert.equal(heading("####### seven"), null);
+  assert.ok(isTableRule("| --- | :--: |") && isTableRule("|--|") && !isTableRule("|--") && !isTableRule("--|"));
+});
+
+test("code spans, deep quotes, bold and links on tricky input", () => {
+  assert.equal(inline("``a`b`` and `c`"), "<code>a`b</code> and <code>c</code>");
+  assert.equal(inline("```x`` y`"), "<code>x</code> y", "a run may open with fewer backticks; stray ones disappear");
+  const deep = render(">".repeat(20) + " hello");
+  assert.equal((deep.match(/<blockquote>/g) || []).length, 9, "quotes stop nesting after 9 levels");
+  assert.match(deep, /hello/);
+  // bold never runs across another "**", and link text never across another "[" (as CommonMark does)
+  assert.equal(inline("**a **b**"), "**a <b>b</b>");
+  assert.equal(inline("**bold** and **more**"), "<b>bold</b> and <b>more</b>");
+  assert.match(inline("[x[y](https://a.b)"), /^\[x<a href="https:\/\/a.b"[^>]*>y<\/a>$/);
+});

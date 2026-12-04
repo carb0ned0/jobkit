@@ -55,7 +55,7 @@ export async function viewLesson(skillId, lessonId) {
     const ct = lesson.content, ex = lesson.exercises || [], ps = course.practiceScore(lesson);
     const quizScore = ct?.quiz?.length ? ct.quiz.filter((_, i) => lesson.quiz_results?.[i]?.ok).length : 0;
     setMain(html`${flowStrip("courses", s.name)}<div class="lesson">
-      <div class="lesson-bar"><a class="btn small ghost" href="#/learn/course/${skillId}?tab=lessons">← ${unit.title}</a><span class="faint small nowrap">Lesson ${idx + 1} of ${all.length}</span>${bar(((idx + (lesson.done ? 1 : 0)) / all.length) * 100, "good")}
+      <div class="lesson-bar"><a class="btn small ghost lb-back" href="#/learn/course/${skillId}?tab=lessons" title="${unit.title}"><span class="ell">← ${unit.title}</span></a><span class="faint small nowrap">Lesson ${idx + 1} of ${all.length}</span>${bar(((idx + (lesson.done ? 1 : 0)) / all.length) * 100, "good")}
         <button class="small ghost" data-act="tutor">${icon("spark")} Tutor</button>${lesson.content && ai.ready() ? html`<button class="small ghost" data-act="rewrite" title="Write this lesson again from its resources">${icon("refresh")}</button>` : ""}
         <button class="small ${lesson.done ? "ghost" : "primary"}" data-act="done">${lesson.done ? "✓ Done" : "Mark as done"}</button>${next ? html`<a class="btn small" href="#/learn/course/${skillId}/${next.lesson.id}">Next →</a>` : ""}</div>
       ${locked ? notice(html`This unit opens when you master the one before (its unit test, pre-check or project). You can still read ahead.`, "warn") : ""}

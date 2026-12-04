@@ -283,7 +283,7 @@ function indeedCard(d) {
   return card("Demand abroad by kind of work", html`
     ${c ? html`<div class="tabs">${codes.map((k) => html`<button class="${k === pick ? "on" : ""}" data-act="country" data-c="${k}">${data[k].country}</button>`)}</div>
       <p class="faint">Job postings index up to ${shortDate(c.date)}. 100 = the level of February 2020; higher means more postings than then.</p>
-      <table><thead><tr><th>Kind of work</th><th>Index</th><th>Last 90 days</th></tr></thead><tbody>${rows.map((s) => html`<tr><td>${s.sector} ${s.tech ? badge("tech", "info") : ""}</td><td>${s.index}</td><td>${s.change_90d == null ? "–" : `${s.change_90d > 0 ? "+" : ""}${s.change_90d}%`}</td></tr>`)}</tbody></table>`
+      <div class="table-wrap"><table><thead><tr><th>Kind of work</th><th>Index</th><th>Last 90 days</th></tr></thead><tbody>${rows.map((s) => html`<tr><td>${s.sector} ${s.tech ? badge("tech", "info") : ""}</td><td>${s.index}</td><td>${s.change_90d == null ? "–" : `${s.change_90d > 0 ? "+" : ""}${s.change_90d}%`}</td></tr>`)}</tbody></table></div>`
       : html`<p class="muted">Not available yet. It is refreshed weekly on the website.</p>`}
     <details class="mt"><summary>Countries to download</summary><div class="chips mt">${Object.entries(all).map(([k, v]) => html`<label class="check chip"><input type="checkbox" data-country="${k}" ${d.countries.includes(k) ? raw("checked") : ""}> ${v}</label>`)}</div><button class="small mt" data-act="countries">Save countries</button></details>
     <p class="faint mt">Source: Indeed Hiring Lab job postings tracker, used under CC BY 4.0.</p>`);
