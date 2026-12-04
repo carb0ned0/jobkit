@@ -459,9 +459,9 @@ async function endCourse(task, q, c, build, why, fatal, finished = false) {
   if (task.stopped && !q.skipped) live.stopping = true; // "Stop" in the Activity panel stops the whole build
   const failed = q.failed.length;
   q.state = task.stopped ? (q.skipped ? "skipped" : "stopped") : why ? "stopped" : failed ? "partly built" : "built";
-  q.note = why || (task.stopped ? "Stopped by you." : "");
+  q.note = why || (task.stopped ? (q.skipped ? "Skipped by you." : "Stopped by you.") : "");
   q.finished = Date.now();
-  if (c) { c.build = { ...build, done: [...(c.build?.done || build.done)], failed: q.failed, finished: finished ? new Date().toISOString() : null }; await course.save(q.id, c).catch(() => {}); }
+  if (c) { c.build = { ...build, done: [...(c.build?.id === build.id ? c.build.done : build.done)], failed: q.failed, finished: finished ? new Date().toISOString() : null }; await course.save(q.id, c).catch(() => {}); }
   if (task.stopped) task.fail(errorOf("Stopped.", "stopped"));
   else if (why) task.fail(errorOf(`${why} (${q.done} of ${q.total} parts built)`, "other"));
   else task.done(failed ? `Built ${q.done} of ${q.total} parts; ${failed} could not be written` : q.total ? `Built all ${q.total} parts` : "Nothing was missing");
@@ -474,7 +474,7 @@ export function summary(b = live) {
   const built = b.queue.filter((q) => q.state === "built" || q.state === "partly built"), failed = b.queue.reduce((n, q) => n + q.failed.length, 0);
   const names = built.map((q) => q.name);
   if (!built.length) return b.queue.some((q) => q.state === "stopped" || q.state === "skipped") ? "The course build was stopped." : "No course was built.";
-  return `${names.length === 1 ? `Course built: ${names[0]}` : `${names.length} courses built: ${names.join(", ")}`}${failed ? ` (${failed} parts could not be written; build again to retry them)` : ""}.`;
+  return `${names.length === 1 ? `Course built: ${names[0]}` : `${names.length} courses built: ${names.join(", ")}`}${failed ? ` (${failed} ${failed === 1 ? "part" : "parts"} could not be written; build again to retry them)` : ""}.`;
 }
 
 // ------------------------------------------------------------ while a build runs (browser only, all optional)

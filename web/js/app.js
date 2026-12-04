@@ -33,6 +33,7 @@ const ROUTES = [
   [/^\/learn\/test\/([\w-]+)$/, "test", "viewTest", "review", "Skill test"],
   [/^\/learn\/review$/, "test", "viewReview", "review", "Tests and review"],
   [/^\/learn\/skill\/([\w-]+)$/, "skills", "viewSkill", "skills", "Skill"],
+  [/^\/learn\/build(?:\/([\w-]+))?$/, "build", "viewBuild", "skills", "Course builder"],
   [/^\/learn\/course\/([\w-]+)$/, "course", "viewCourse", "skills", "Course"],
   [/^\/learn\/course\/([\w-]+)\/([\w-]+)$/, "lesson", "viewLesson", "skills", "Lesson"],
   [/^\/learn\/market$/, "market", "viewMarket", "market", "Job market"],
@@ -105,7 +106,7 @@ setupNav();
 document.addEventListener("click", (e) => { if ($(".side").classList.contains("open") && !e.target.closest(".side,#menu,#more")) $(".side").classList.remove("open"); });
 
 // Buttons that need the AI show why they cannot run right now (key refused, rate limit, offline).
-const AI_ACTS = new Set(["start", "analyse", "companies", "write", "summaries", "suggest", "ai", "gen", "explain", "grade", "tutor", "quiz", "ai-reword", "ai-extra", "insight", "analyse", "makeplan", "test-skill"]);
+const AI_ACTS = new Set(["start", "analyse", "companies", "write", "summaries", "suggest", "ai", "gen", "explain", "grade", "tutor", "quiz", "ai-reword", "ai-extra", "insight", "makeplan", "test-skill", "buildall", "maketest", "startbuild", "continue", "writeguide", "writenotes", "writeinterview", "writeexam", "newset"]);
 export function markAIButtons() {
   const why = ai.ready() ? health.blockedReason() : "Connect an AI first (AI page).";
   document.querySelectorAll("#main [data-act]").forEach((b) => {

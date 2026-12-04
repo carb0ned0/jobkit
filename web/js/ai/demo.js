@@ -79,6 +79,11 @@ const HANDLERS = [
       { unit: Number(m[1]), kind: "choice", q: `You get stuck on a task from “${m[2].trim()}”. What should you do first?`, choices: ["Break it into smaller steps", "Start again from zero", "Give up", "Change the task"], answer: "Break it into smaller steps", why: "Small steps make the stuck part easy to find." },
       { unit: Number(m[1]), kind: "choice", q: `Which habit helps you remember “${m[2].trim()}” for months?`, choices: ["Practise it again after a few days", "Read it once very carefully", "Highlight the notes", "Learn it all in one night"], answer: "Practise it again after a few days", why: "Spaced practice makes memories last." },
     ]);
+    const last = units.length ? Number(units[units.length - 1][1]) : 1;
+    qs.push(
+      { unit: 1, kind: "choice", q: "You finished the course. What shows an employer best that you can use the skill?", choices: ["A small project you can explain", "A list of videos you watched", "A certificate on its own", "Your notes"], answer: "A small project you can explain", why: "A project you can explain shows the skill at work." },
+      { unit: last, kind: "choice", q: "A week after the course you have forgotten a detail. What is the best next step?", choices: ["Look it up and use it in a tiny example", "Start the whole course again", "Ignore it", "Learn the whole page by heart"], answer: "Look it up and use it in a tiny example", why: "Using it once more makes the detail stick again." },
+    );
     qs.push({ unit: 1, kind: "code", q: "Write total(nums) that returns the sum of a list (0 for an empty list).", starter: "def total(nums):\n    pass\n", tests: ["assert total([1, 2, 3]) == 6", "assert total([]) == 0", "assert total([-1, 1]) == 0"], solution: "def total(nums):\n    return sum(nums)\n", why: "sum() adds every item and gives 0 for an empty list." });
     return { questions: qs };
   }],
