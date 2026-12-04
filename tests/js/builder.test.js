@@ -193,6 +193,64 @@ test("resume: what the build already wrote is not written again, even with “wr
   assert.equal(r.queue[0].state, "built");
 });
 
+test("a part written meanwhile (the learner opened the lesson) is kept, not written twice", async () => {
+  await reset();
+  await course.save("alpha", outline(1, 2));
+  let calls = 0;
+  // while the AI writes lesson 1.1, the learner's own lesson page writes it first; lesson 1.2 is written before its turn
+  const race = fake({ lesson: async ({ lesson }) => {
+    calls++;
+    const c = course.get("alpha"), [l1, l2] = c.units[0].lessons;
+    if (lesson.id === l1.id) { l1.content = { explain: "Written by the lesson page while the builder waited." }; l2.content = { explain: "Also written by the learner, before the builder got to it." }; }
+    return { content: { explain: "Written by the builder: this must not replace the learner's text." } };
+  } });
+  const r = await builder.run([job("alpha")], { workers: 1 }, { parts: ["lessons"], gen: race });
+  const [l1, l2] = course.get("alpha").units[0].lessons;
+  assert.equal(l1.content.explain, "Written by the lesson page while the builder waited.");
+  assert.equal(l2.content.explain, "Also written by the learner, before the builder got to it.");
+  assert.equal(calls, 1, "lesson 1.2 was not asked for at all");
+  assert.equal(r.queue[0].state, "built"); assert.equal(r.queue[0].done, 2);
+});
+
+test("options for one part come from the course's last build, then the last choices; the language is the course's own", async () => {
+  await reset();
+  await builder.saveChoice({ opts: { test_n: 15, language: "Hindi", exam_n: 30 } });
+  assert.equal(builder.optionsFor(null).test_n, 15);
+  assert.equal(builder.optionsFor(null).language, "English", "no course: English, like older courses");
+  const c = outline(); c.settings = { pass: 0.9, language: "Spanish" }; c.build = { id: "b1", opts: { test_n: 6 } };
+  const o = builder.optionsFor(c);
+  assert.equal(o.test_n, 6); assert.equal(o.exam_n, 30); assert.equal(o.language, "Spanish"); assert.equal(o.redo, false); assert.equal(o.redoOutline, false);
+  assert.deepEqual(builder.styleOf(o).language, "Spanish");
+  await builder.saveChoice({ opts: {} });
+});
+
+test("AI tools on this computer write one part at a time unless the learner chose more", async () => {
+  await reset();
+  await builder.saveChoice({ opts: {} });
+  assert.equal(builder.optionsFor(null).workers, 2, "other connections: two at a time");
+  await state.set("ai", { active: "local", order: ["local"], conns: { local: { tool: "claude" } } });
+  assert.equal(builder.withLocalDefault({}).workers, 1);
+  assert.equal(builder.withLocalDefault({ workers: 3 }).workers, 3, "a choice is kept");
+  assert.equal(builder.optionsFor(null).workers, 1);
+  await builder.saveChoice({ opts: { workers: 3 } });
+  assert.equal(builder.optionsFor(null).workers, 3);
+  await builder.saveChoice({ opts: {} });
+  await reset();
+});
+
+test("a failed redesign records this build, not an older one; summaries count parts right", async () => {
+  await reset();
+  const c = outline(1, 1); c.build = { id: "old", done: ["lesson:x", "exercises:y"], finished: "2026-01-01" };
+  await course.save("alpha", c);
+  await builder.run([job("alpha")], { redoOutline: true, redo: true }, { parts: ["outline", "lessons"], gen: fake({ outline: async () => { throw new Error("No answer."); } }) });
+  const b = course.get("alpha").build;
+  assert.notEqual(b.id, "old"); assert.deepEqual(b.done, [], "the old build's parts do not count as done in this one");
+  assert.equal(b.finished, null);
+  const one = { queue: [{ name: "A", state: "partly built", failed: [{}] }] }, two = { queue: [{ name: "A", state: "built", failed: [{}, {}] }] };
+  assert.match(builder.summary(one), /\(1 part could not be written/);
+  assert.match(builder.summary(two), /\(2 parts could not be written/);
+});
+
 test("end to end with the demo AI: a written-practice course with every part", async () => {
   await reset();
   (await import("../../web/js/ai/demo.js")).setDelay(0);

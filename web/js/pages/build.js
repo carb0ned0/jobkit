@@ -35,7 +35,7 @@ export async function viewBuild(oneId = null) {
   const asked = (S.params?.get("skills") || "").split(",").map((x) => x.trim()).filter((x) => list.some((s) => s.id === x));
   const selected = new Set(many ? (asked.length ? asked : list.filter((s) => s.need === "required" && !builder.complete(course.get(s.id))).slice(0, 4).map((s) => s.id)) : [oneId]);
   // "Rebuild this course" on the course page opens this page with ?redo=outline
-  let opts = builder.normalizeOptions({ ...(last.opts || {}), redo: false, redoOutline: !many && !!course.get(oneId) && S.params?.get("redo") === "outline" });
+  let opts = builder.normalizeOptions(builder.withLocalDefault({ ...(last.opts || {}), redo: false, redoOutline: !many && !!course.get(oneId) && S.params?.get("redo") === "outline" }));
   let parts = new Set(builder.normalizeParts(last.parts?.length ? last.parts : builder.PART_IDS));
   let preset = builder.presetOf([...parts]);
   const one = !many ? course.get(oneId) : null;
@@ -57,7 +57,7 @@ export async function viewBuild(oneId = null) {
       <div class="row mt-sm"><button type="button" class="small ghost" data-act="pickneeded">Choose the needed ones</button><button type="button" class="small ghost" data-act="picknone">Clear</button></div>
       ${needed.length ? html`<h3 class="small mt">Needed for your target jobs</h3>${needed.map(skillRow)}` : ""}
       ${withCourse.length ? html`<h3 class="small mt">Your other courses</h3>${withCourse.map(skillRow)}` : ""}
-      ${rest.length ? html`<details class="mt"><summary class="small">All other skills (${rest.length})</summary>${rest.map(skillRow)}</details>` : ""}</section>`;
+      ${rest.length ? html`<details class="mt" ${rest.some((s) => selected.has(s.id)) ? raw("open") : ""}><summary class="small">All other skills (${rest.length})</summary>${rest.map(skillRow)}</details>` : ""}</section>`;
   };
   const statusChips = (c) => {
     const st = builder.status(c);
@@ -80,7 +80,7 @@ export async function viewBuild(oneId = null) {
     const v = opts[it.key], hidden = it.when && !it.when(opts);
     if (it.check) return html`<label class="check"><input type="checkbox" name="${it.key}" ${v ? raw("checked") : ""}> <span>${it.label}</span></label>`;
     if (it.text) return html`<label for="bo-${it.key}">${it.label}</label><input id="bo-${it.key}" name="${it.key}" value="${v || ""}" placeholder="${it.placeholder || ""}" maxlength="${it.text}" autocomplete="off">`;
-    return html`<fieldset class="opt ${hidden ? "hidden-opt" : ""}" data-opt="${it.key}" ${hidden ? raw("hidden") : ""}><legend>${it.label}</legend><div class="chips">${it.values.map(([x, t]) => html`<label class="chip opt-chip ${String(x) === String(v) ? "on" : ""}"><input type="radio" name="${it.key}" value="${x}" ${String(x) === String(v) ? raw("checked") : ""}><span>${t}</span></label>`)}</div></fieldset>`;
+    return html`<fieldset class="opt ${hidden ? "hidden-opt" : ""}" data-opt="${it.key}" ${hidden ? raw("hidden") : ""}><legend>${it.label}</legend><div class="chips">${it.values.map(([x, t]) => html`<label class="chip opt-chip ${String(x) === String(v) ? "on" : ""}"><input type="radio" name="${it.key}" value="${x}" ${String(x) === String(v) ? raw("checked") : ""}><span>${t}</span></label>`)}</div>${it.about ? html`<p class="faint small mt-sm">${it.about}</p>` : ""}</fieldset>`;
   };
   const optionsSection = () => html`<section class="card build-sec"><h2>${iconTitle("sliders", "Options", "learn")}</h2><p class="faint small">The defaults suit most learners. Your choices are kept for next time.</p>
     ${builder.OPTION_GROUPS.map((g, i) => html`<details class="opt-group" ${i === 0 ? raw("open") : ""}><summary>${g.label} <span class="faint small" data-sum="${g.id}">${groupSummary(g)}</span></summary><div class="opt-body">${g.items.map(optionItem)}</div></details>`)}</section>`;

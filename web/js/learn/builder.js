@@ -88,7 +88,7 @@ export const OPTION_GROUPS = [
   ] },
   { id: "how", label: "How to build", items: [
     { key: "order", label: "Order", values: [["unit", "Unit by unit (start unit 1 while the rest builds)"], ["part", "Part by part"]] },
-    { key: "workers", label: "Parts at the same time", values: [[1, "1"], [2, "2"], [3, "3"]] },
+    { key: "workers", label: "Parts at the same time", values: [[1, "1"], [2, "2"], [3, "3"]], about: "More is faster but reaches your AI's limits sooner. Copy and paste always writes one at a time; AI tools on this computer start at one." },
     { key: "onFail", label: "If a part fails", values: [["skip", "Skip it and go on"], ["stop", "Stop the build"]] },
     { key: "redo", label: "Write the chosen parts again, even the ones already written", check: true },
     { key: "awake", label: "Keep the screen on while building", check: true },
@@ -136,7 +136,9 @@ const targetsText = () => (normalizeUser(state.get("learning")).targets || []).m
 export const styleOf = (o) => ({ language: o.language, difficulty: o.difficulty, examples: o.examples || targetsText(), depth: o.depth, quiz: o.quiz });
 // The options for writing one part from a course's own page: that course's last build, else your last choices
 // in the builder. The language is the course's own (older courses: English).
-export const optionsFor = (c) => normalizeOptions({ ...(lastChoice().opts || {}), ...(c?.build?.opts || {}), language: c?.settings?.language || c?.build?.opts?.language || "English", redo: false, redoOutline: false });
+export const optionsFor = (c) => normalizeOptions(withLocalDefault({ ...(lastChoice().opts || {}), ...(c?.build?.opts || {}), language: c?.settings?.language || c?.build?.opts?.language || "English", redo: false, redoOutline: false }));
+// An AI tool on this computer (Claude Code, Gemini CLI, Codex) answers best one part at a time, unless you chose more.
+export const withLocalDefault = (o = {}) => (o.workers == null && ai.store?.().active === "local" ? { ...o, workers: 1 } : o);
 
 // ------------------------------------------------------------ what exists, what is missing
 const hasLesson = (l) => !!String(l?.content?.explain || "").trim();
