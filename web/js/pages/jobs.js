@@ -3,6 +3,7 @@ import * as state from "../state.js";
 import { $, $$, $main, S, html, raw, esc, api, post, put, del, setMain, setHTML, on, toast, fail, markDirty, markClean, withBusy, clone, debounce, plural, ago, pct, num, shortDate, when, sleep, icon, highlight, listen } from "../ui/dom.js";
 import { STATUS_TEXT, STATUS_TONE, TRUST, HEALTH, COST, NEED_TONE, NEED_TEXT, STAGE_NAMES, badge, statusBadge, bar, scoreBox, extLink, empty, ring, pips, tip, card, kpi, pageHead, notice, select, segmented, payText, openDrawer, closeDrawer, openModal, closeModal, startTask, measure, resumeFileName, printHtml, download, previewFrame, md } from "../ui/components.js";
 import { needAI } from "../ui/ai-ui.js";
+import { shareOrCopy } from "../share.js";
 import * as ai from "../ai/providers.js";
 import * as features from "../ai/features.js";
 import * as presets from "../presets.js";
@@ -78,6 +79,7 @@ export async function openJob(n, refresh) {
     <div class="row mb">
       <a class="btn primary" href="#/studio/${j.number}">${d.app.exists ? "Open resume studio" : "Make a resume"}</a>
       <a class="btn" href="${j.url}" target="_blank" rel="noopener noreferrer">Open the posting ↗</a>
+      <button data-dact="share" aria-label="Share this job">${icon("share")} Share</button>
       ${j.status !== "shortlisted" ? html`<button data-dact="status" data-s="shortlisted">Shortlist</button>` : ""}
       ${j.status !== "applied" ? html`<button data-dact="status" data-s="applied">I applied</button>` : ""}
       <button data-dact="skip">Skip</button>
@@ -103,6 +105,7 @@ export async function openJob(n, refresh) {
     if (!el) return;
     try {
       if (el.dataset.dact === "close") closeDrawer();
+      if (el.dataset.dact === "share") await shareOrCopy({ title: `${j.title} at ${j.company}`, text: `${j.title} at ${j.company} (${j.location || "?"})`, url: j.url });
       if (el.dataset.dact === "status") await setStatus(el.dataset.s);
       if (el.dataset.dact === "skip") { const why = prompt("Why skip it? (optional; it helps you tune your settings later)"); if (why !== null) await setStatus("skipped", why); }
       if (el.dataset.dact === "meta") { const body = {}; $$("[data-metatext]", drawer).forEach((x) => (body[x.dataset.metatext] = x.value)); await post(`/jobs/${n}/meta`, body); toast("Notes saved"); }

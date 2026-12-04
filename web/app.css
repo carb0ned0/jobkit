@@ -1132,3 +1132,11 @@ body::after { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-
 /* a dialog's title row: a long title wraps, the ✕ stays at the top right */
 .modal-box > form > .spread:first-child, .modal-box > .spread:first-child, .modal-box > .sheet-handle + .spread, .modal-box > form:first-of-type > .spread:first-child { flex-wrap: nowrap; align-items: flex-start; }
 .modal-box .spread:first-child > h2, .modal-box .sheet-handle + .spread > h2 { min-width: 0; flex: 1; }
+
+/* copy and paste with your own chat app (v5.4) */
+.paste-step { display: flex; align-items: center; gap: 8px; margin: var(--s-4) 0 var(--s-2); }
+.step-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--on-accent-soft); font-size: var(--t-xs); font-weight: 700; flex: none; }
+.chat-apps { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-app { min-height: 44px; }
+@media (max-width: 599px) { .chat-apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .chat-apps > button { grid-column: 1 / -1; } }
+.shared-preview { white-space: pre-wrap; max-height: 9em; overflow: hidden; background: var(--surface-2); padding: var(--s-3); border-radius: var(--r-1); }

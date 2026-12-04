@@ -36,5 +36,5 @@
     "method": "GET",
     "params": { "title": "share_title", "text": "share_text", "url": "share_url" }
   },
-  "launch_handler": { "client_mode": ["navigate-existing", "auto"] }
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
 }

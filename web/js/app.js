@@ -19,6 +19,7 @@ import { setupNav, markMore, openMore } from "./ui/nav.js";
 import * as sheet from "./ui/sheet.js";
 import * as palette from "./ui/palette.js";
 import * as install from "./install.js";
+import * as share from "./share.js";
 import * as shell from "./ui/shell.js";
 import * as daily from "./daily.js";
 
@@ -114,6 +115,7 @@ $("#more").addEventListener("click", (e) => { e.stopPropagation(); openMore(); }
 sheet.setup();
 palette.setup();
 install.setup();
+share.setup();
 $("#rail").addEventListener("click", () => theme.save({ rail: !theme.ui().rail }));
 setupNav();
 shell.setup();

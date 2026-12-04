@@ -21,6 +21,7 @@ import { CATALOG } from "../core/market.js";
 import { STAGE_NAMES } from "../ui/components.js";
 import { resourcesTab, resourceHandlers, askIntake } from "./skills.js";
 import { flowStrip } from "./plan.js";
+import { shareOrCopy } from "../share.js";
 
 const TABS = [["overview", "Overview", "compass"], ["lessons", "Lessons", "book"], ["resources", "Resources", "shelf"], ["tests", "Tests", "test"], ["projects", "Projects", "target"], ["notes", "Notes", "file"]];
 
@@ -158,7 +159,7 @@ export async function viewCourse(id) {
     const LEVEL = ["", "basic", "middle", "hard"];
     const qs = iv?.questions?.length ? html`<ol class="iv-list">${iv.questions.map((q) => html`<li><p><strong>${q.q}</strong> ${badge(LEVEL[q.level] || "basic", q.level === 3 ? "warn" : q.level === 2 ? "info" : "")}</p><details><summary class="small">Show a strong answer</summary>${md(q.answer)}${q.tip ? html`<p class="faint small">Tip: ${q.tip}</p>` : ""}</details></li>`)}</ol>`
       : html`<p class="muted">Questions an interviewer would ask about ${s.name}, easy to hard, each with a strong answer and a tip.</p>${can ? html`<button class="primary small" data-act="writeinterview">Write interview questions</button>` : ""}`;
-    return html`${card(iconTitle("file", "Cheat sheet", "learn"), sheet, n?.cheatsheet && can ? html`<button class="small ghost" data-act="writenotes">Write it again</button>` : "", n?.at ? `Written ${when(n.at)}` : "")}
+    return html`${card(iconTitle("file", "Cheat sheet", "learn"), sheet, n?.cheatsheet ? html`<span class="row"><button class="small ghost" data-act="sharenotes">${icon("share")} Share</button>${can ? html`<button class="small ghost" data-act="writenotes">Write it again</button>` : ""}</span>` : "", n?.at ? `Written ${when(n.at)}` : "")}
       ${card(iconTitle("book", "Glossary", "learn"), gloss, "", n?.glossary?.length ? plural(n.glossary.length, "term") : "")}
       ${card(iconTitle("user", "Interview questions", "learn"), qs, iv?.questions?.length && can ? html`<button class="small ghost" data-act="writeinterview">New questions</button>` : "", iv?.at ? `Written ${when(iv.at)}` : "")}`;
   };
@@ -227,6 +228,7 @@ export async function viewCourse(id) {
       if (!(g.steps?.length >= 2)) return toast("The guide came back without steps. Press the button again.", "bad");
       u.prove_it = { ...u.prove_it, guide: g }; await save(); reload();
     },
+    sharenotes: () => shareOrCopy({ title: `${s.name}: cheat sheet`, text: [c.notes?.cheatsheet || "", ...(c.notes?.glossary || []).map((g) => `${g.term}: ${g.means}`)].filter(Boolean).join("\n\n") }),
     writenotes: async (el) => {
       if (!needAI()) return;
       const n = await withBusy(el, () => features.courseNotes(s, c, { style: style() }), "Writing…");

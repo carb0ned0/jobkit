@@ -9,6 +9,7 @@ import * as memory from "../ai/memory.js";
 import * as agent from "../ai/agent.js";
 import * as usage from "../ai/usage.js";
 import { explain } from "../ai/errors.js";
+import * as chatApps from "../ai/chat-apps.js";
 import { openConnect, whatToDo } from "./connect.js";
 
 // ------------------------------------------------------------ status chip
@@ -250,24 +251,36 @@ const pasteDialog = ({ system, prompt, title, search, json, signal }) => new Pro
   const box = document.createElement("div");
   box.className = "modal";
   const full = (system ? `${system}\n\n` : "") + prompt;
+  const apps = chatApps.ordered(chatApps.lastApp());
   box.innerHTML = String(html`<div class="modal-box wide" role="dialog" aria-modal="true" aria-label="${title}">
     <div class="spread mb"><h2>${title}</h2><button type="button" class="ghost icon" data-x="cancel" aria-label="Close">✕</button></div>
-    <div class="notice warn"><svg aria-hidden="true"><use href="#i-info"/></svg><div><strong>No AI is connected, so you do this step by hand.</strong> Connect a free Gemini key on the <a href="#/ai" data-x="setup">AI page</a> and the app will do it for you automatically.</div></div>
-    <ol class="bullets"><li>Press <strong>Copy the prompt</strong>.</li><li>Paste it into any AI chat (Claude, ChatGPT, Gemini)${search ? " that can search the web" : ""} and send it.</li><li>Copy the whole answer${json ? " (it should be JSON, starting with {)" : ""} and paste it below.</li></ol>
+    <p class="faint small">No AI is connected, so your own chat app does this step: the ChatGPT, Claude or Gemini plan you already have works, with no key. <a href="#/ai" data-x="setup">Connect an AI</a> to make it automatic.</p>
+    <h3 class="paste-step"><span class="step-n">1</span> Open your AI with the prompt</h3>
+    <div class="chat-apps">${apps.map((a) => { const l = chatApps.chatLink(a.id, full); return html`<a class="btn chat-app" href="${l.url}" target="_blank" rel="noopener noreferrer" data-app="${a.id}" data-pre="${l.prefilled ? "1" : ""}">${a.name}</a>`; })}<button type="button" class="ghost" data-x="copy">${icon("copy")} Copy the prompt</button></div>
+    <p class="faint small">Each button copies the prompt and opens the app${search ? " (choose one that can search the web)" : ""}. If the prompt is not in the box yet, paste it (long-press, then Paste) and send it.</p>
     <details><summary class="faint small">Show the prompt (${num(full.length)} characters)</summary><div class="paste-prompt mt">${full}</div></details>
-    <div class="row mt"><button class="primary" data-x="copy">Copy the prompt</button></div>
-    <label for="paste-answer">The AI's answer</label><textarea id="paste-answer" rows="7" placeholder="Paste the answer here"></textarea>
-    <div class="row mt"><button class="primary" data-x="ok">Use this answer</button><button data-x="cancel">Cancel</button></div></div>`);
+    <h3 class="paste-step"><span class="step-n">2</span> Bring the answer back</h3>
+    <p class="faint small">Copy the whole answer${json ? " (JSON, starting with {)" : ""}, then press Paste. On Android and computers with JobKit installed you can also share the answer to JobKit.</p>
+    <div class="row"><button type="button" data-x="paste">${icon("file")} Paste the answer</button></div>
+    <label for="paste-answer" class="visually-hidden">The AI's answer</label><textarea id="paste-answer" class="mt" rows="7" placeholder="Or paste the answer here yourself"></textarea>
+    <div class="row mt modal-actions"><button class="primary" data-x="ok">Use this answer</button><button data-x="cancel">Cancel</button></div></div>`);
   document.body.append(box);
   const close = () => box.remove();
+  const copy = () => navigator.clipboard?.writeText(full).catch(() => {});
   box.addEventListener("click", async (e) => {
+    const app = e.target.closest("[data-app]");
+    if (app) { copy(); chatApps.rememberApp(app.dataset.app); toast(app.dataset.pre ? "Opening with the prompt filled in (it is copied too)." : "Prompt copied. Paste it into the chat and send it."); return; }
     const x = e.target.closest("[data-x]")?.dataset.x;
-    if (x === "copy") { await navigator.clipboard.writeText(full).catch(() => {}); toast("Prompt copied. Paste it into your AI chat."); }
+    if (x === "copy") { await copy(); toast("Prompt copied. Paste it into your AI chat."); }
+    if (x === "paste") {
+      try { const t = await navigator.clipboard.readText(); if (!t.trim()) throw new Error("empty"); $("#paste-answer", box).value = t; toast("Pasted. Check it, then press Use this answer."); }
+      catch { $("#paste-answer", box).focus(); toast("This browser did not let JobKit read the clipboard. Long-press the box and choose Paste.", "warn"); }
+    }
     if (x === "ok") { const v = $("#paste-answer", box).value; if (!v.trim()) return toast("Paste the answer first.", "bad"); close(); resolve(v); }
     if (x === "cancel" || x === "setup") { close(); reject(new Error("Cancelled.")); }
   });
   signal?.addEventListener("abort", () => { if (box.isConnected) { close(); stopped(); } }, { once: true });
-  $("#paste-answer", box).focus();
+  box.querySelector(".chat-app")?.focus();
 });
 
 // Before an AI button runs: true when it can run now. Otherwise it says exactly why.
