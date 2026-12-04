@@ -17,6 +17,7 @@ import { applyCustomRoles } from "./custom-roles.js";
 import { markMenu } from "./journey.js";
 import { setupNav, markMore, openMore } from "./ui/nav.js";
 import * as sheet from "./ui/sheet.js";
+import * as palette from "./ui/palette.js";
 import * as shell from "./ui/shell.js";
 import * as daily from "./daily.js";
 
@@ -109,6 +110,7 @@ const toggleMenu = () => { const open = $(".side").classList.toggle("open"); $("
 $("#menu").addEventListener("click", toggleMenu);
 $("#more").addEventListener("click", (e) => { e.stopPropagation(); openMore(); });
 sheet.setup();
+palette.setup();
 $("#rail").addEventListener("click", () => theme.save({ rail: !theme.ui().rail }));
 setupNav();
 shell.setup();
