@@ -10,7 +10,7 @@ import { cleanUrl, repoOf, score as trustScore } from "./trust.js";
 export const STAGES = ["Start from zero", "Foundations", "Build things", "Job-ready", "Advanced"];
 export const TARGET_DONE = { required: 4, preferred: 3 };
 const CV_DONE = { used: 3, "ai-built": 2, course: 2 };
-export const DEFAULTS = { targets: [], hours_per_week: 10, levels: {}, progress: {}, proofs: {}, custom: [], hidden: [], dismissed: [], countries: ["GB", "DE", "CA"], reports: [], courses: {}, log: [], analysis: {}, custom_skills: [], tests: {}, days_per_week: 5, plan_mode: "balanced", intake: {} };
+export const DEFAULTS = { targets: [], hours_per_week: 10, levels: {}, progress: {}, proofs: {}, custom: [], hidden: [], dismissed: [], countries: ["GB", "DE", "CA"], reports: [], courses: {}, log: [], analysis: {}, custom_skills: [], tests: {}, days_per_week: 5, plan_mode: "balanced", intake: {}, builder: {} };
 export const KINDS = ["course", "book", "docs", "video", "practice", "article", "project", "paper", "tool"];
 export const COSTS = ["free", "free-audit", "freemium", "paid"];
 export const TRUSTS = ["official", "university", "expert", "platform", "community", "unknown"];

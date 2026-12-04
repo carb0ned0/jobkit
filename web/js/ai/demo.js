@@ -77,6 +77,7 @@ const HANDLERS = [
     const qs = (units.length ? units : [[0, "1", "the course"]]).flatMap((m) => [
       { unit: Number(m[1]), kind: "choice", q: `What is the best way to check you really understand “${m[2].trim()}”?`, choices: ["Solve a new problem with it", "Read the notes again", "Copy an example", "Watch a video"], answer: "Solve a new problem with it", why: "Using an idea on a new problem shows real understanding." },
       { unit: Number(m[1]), kind: "choice", q: `You get stuck on a task from “${m[2].trim()}”. What should you do first?`, choices: ["Break it into smaller steps", "Start again from zero", "Give up", "Change the task"], answer: "Break it into smaller steps", why: "Small steps make the stuck part easy to find." },
+      { unit: Number(m[1]), kind: "choice", q: `Which habit helps you remember “${m[2].trim()}” for months?`, choices: ["Practise it again after a few days", "Read it once very carefully", "Highlight the notes", "Learn it all in one night"], answer: "Practise it again after a few days", why: "Spaced practice makes memories last." },
     ]);
     qs.push({ unit: 1, kind: "code", q: "Write total(nums) that returns the sum of a list (0 for an empty list).", starter: "def total(nums):\n    pass\n", tests: ["assert total([1, 2, 3]) == 6", "assert total([]) == 0", "assert total([-1, 1]) == 0"], solution: "def total(nums):\n    return sum(nums)\n", why: "sum() adds every item and gives 0 for an empty list." });
     return { questions: qs };
@@ -113,8 +114,10 @@ const HANDLERS = [
   [/job market numbers/, () => ({ text: "- AI engineering roles are the largest share of the postings read.\n- Python appears in most requirement lists.\n- Entry-level openings are fewer; projects matter.\n\n(Sample insight from the demo AI.)" })],
 ];
 
+let delay = 700; // a short pause, like a real answer (tests set it lower)
+export const setDelay = (ms) => { delay = Math.max(0, Number(ms) || 0); };
 export async function answer({ prompt = "", json, signal }) {
-  await pause(700, signal);
+  await pause(delay, signal);
   for (const [re, fn] of HANDLERS) if (re.test(prompt)) {
     const out = fn(prompt);
     if (typeof out === "string") return out;
