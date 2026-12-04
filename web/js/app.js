@@ -254,8 +254,19 @@ async function boot() {
   await render();
   await announceUpdate();
   setInterval(() => checkForUpdate().catch(() => {}), 30 * 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate().catch(() => {}); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkForUpdate().catch(() => {}); pullFolder(); } });
+  window.addEventListener("focus", pullFolder);
   setInterval(() => { wf.tick().then((started) => { if (started) toast("A timed workflow run has started."); }).catch(() => {}); }, 60000);
+}
+// An AI tool (python3 -m jobkit mcp) or another window changed the data folder: show it without a reload.
+const NAMES = { jobs: "jobs", courses: "courses", apps: "applications", profile: "master CV", learning: "learning plan" };
+async function pullFolder() {
+  const changed = await state.pullNewer().catch(() => []);
+  if (!changed.length) return;
+  const busy = document.querySelector("#modal:not([hidden]), #drawer:not([hidden]), .modal:not([hidden]) .modal-box") || document.activeElement?.matches?.("input, textarea, select, [contenteditable]");
+  const what = [...new Set(changed.map((k) => NAMES[k]).filter(Boolean))];
+  if (!busy) await render();
+  if (what.length) toast(`Updated from your data folder: ${what.join(", ")}.`);
 }
 window.addEventListener("unhandledrejection", (e) => fail(e.reason));
 boot();

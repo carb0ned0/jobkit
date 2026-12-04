@@ -12,6 +12,7 @@ import * as usage from "../ai/usage.js";
 import * as charts from "../ui/charts.js";
 import * as memory from "../ai/memory.js";
 import * as activity from "../ai/activity.js";
+import { configs, TOOLS_TEXT } from "../ai/mcp-setup.js";
 
 export async function viewAI() {
   const draw = () => {
@@ -39,12 +40,14 @@ export async function viewAI() {
       ${list.length ? usageCard(list) : ""}
       ${card(iconTitle("compass", "What the AI may see", "ai"), html`<p class="faint small">Only what you allow is put in prompts. An AI step that needs something you switched off stops and tells you.</p>
         <div class="stack">${Object.entries(ai.SHARE_KINDS).map(([k, label]) => html`<label class="check"><input type="checkbox" data-share="${k}" ${store.share[k] ? raw("checked") : ""}> ${label}${k === "contact" ? html` <span class="faint small">(off: replaced by placeholders like [NAME] and put back in the answer)</span>` : ""}</label>`)}</div>`)}
+      ${toolsCard()}
       ${card(iconTitle("sliders", "Answer settings", "ai"), html`<div class="form-grid"><div><label for="ai-max">Longest answer ${tip("The most words (tokens) one answer may use. Courses and long research need more.")}</label><input id="ai-max" type="number" min="1000" max="60000" step="1000" value="${store.max_tokens}"></div>
         <div><label class="check mt"><input type="checkbox" id="ai-search" ${store.search ? raw("checked") : ""}> Let the AI search the web (Gemini and Claude API)</label></div></div>`)}
       ${card(iconTitle("book", "What the AI remembers", "ai"), areas.length ? html`<p class="faint small">After each task the AI writes a short note: what worked, what did not, what to try next. The next task in the same area reads it.</p>
         ${areas.map((a) => html`<details><summary>${memory.areaName(a)} <span class="faint small">(${mem[a].length})</span></summary><ul class="list small">${mem[a].slice(-5).reverse().map((n) => html`<li><strong>${n.date}</strong> ${n.did}${n.next ? html`<br><span class="faint">Next: ${n.next}</span>` : ""}</li>`)}</ul><button class="small ghost danger" data-act="forgetarea" data-a="${a}">Clear these notes</button></details>`)}
         <button class="small ghost danger mt" data-act="forgetall">Clear all notes</button>` : empty("No notes yet", "They appear after the first AI tasks."))}
       ${card(iconTitle("clock", "Recent AI tasks", "ai"), activity.list().length ? html`<ul class="list">${activity.list().slice(0, 6).map((t) => html`<li class="spread"><span>${t.status === "done" ? "✓" : t.status === "running" ? raw('<span class="spin"></span>') : "✗"} ${t.title}${t.status === "failed" && t.result ? html`<br><span class="faint small">${t.result}</span>` : ""}</span><span class="faint small">${when(new Date(t.started).toISOString())}</span></li>`)}</ul>` : empty("No AI tasks yet"), html`<button class="small" data-act="activity">Open Activity</button>`)}`);
+    fillTools();
     const inline = document.getElementById("cn-inline");
     if (inline) mountConnect(inline, { onSaved: () => { refreshChip(); draw(); } });
   };
@@ -64,9 +67,11 @@ export async function viewAI() {
       catch (e) { box.innerHTML = String(notice(html`<strong>${explain(e)}</strong><br><span class="small">What to do: ${whatToDo(e, id)}</span>${e.providerMessage ? html`<br><span class="mono small">${e.providerMessage}</span>` : ""}`, "bad")); }
       refreshChip();
     },
+    copycfg: async (el) => { const pre = document.getElementById(`mcp-${el.dataset.id}`); try { await navigator.clipboard.writeText(pre.textContent); toast("Copied"); } catch { toast("Select the text and copy it.", "bad"); } },
     forgetarea: async (el) => { await memory.clear(el.dataset.a); toast("Notes cleared"); draw(); },
     forgetall: async () => { if (!confirm("Clear everything the AI remembers?")) return; await memory.clear(); draw(); },
   });
+  if (S.params.get("tab") === "tools") setTimeout(() => document.getElementById("ai-tools")?.scrollIntoView({ block: "start" }), 60);
   const ask = S.params.get("connect");
   if (TYPES.some((t) => t.id === ask)) setTimeout(async () => { history.replaceState(null, "", "#/ai"); await openConnect({ start: ask }); after(); }, 50);
   listen("change", async (e) => {
@@ -93,4 +98,24 @@ function usageCard(list) {
         ${charts.bars(usage.series(c.id, 14).filter((p) => p.y).map((p) => ({ label: p.x, value: p.y })), { color: "var(--c-ai)" })}
         ${learned.length ? html`<p class="small">Limits the provider reported: ${learned.map(([k, v]) => `${k.split(":")[1] === "*" ? "" : `${k.split(":")[1]}: `}${v.limit} per ${k.split(":")[2]}`).join(" · ")}</p>` : ""}
         ${c.id === "gemini" ? html`<p class="faint small">Your exact free limits: ${raw('<a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">AI Studio → Rate limits ↗</a>')} (they reset at midnight US Pacific time).</p>` : ""}</div>`; })}`);
+}
+
+// Use JobKit from your AI tools (MCP). With the local server the settings carry this computer's real paths.
+let mcpSetup = null;
+function toolsCard() {
+  const local = state.hasServer() && !state.isDemo();
+  return html`<div id="ai-tools" class="tools-anchor">${card(iconTitle("terminal", "Use JobKit from your AI tools", "ai"), html`<p class="faint small">Claude Code, Gemini CLI, Codex, Claude Desktop and other apps that take MCP servers can ${TOOLS_TEXT}. They follow <strong>What the AI may see</strong> above, and every change keeps the version before it.</p>
+    ${local ? "" : notice(html`This needs JobKit running on your computer: <span class="mono">python3 -m jobkit serve</span>, with your data in the data folder. Open the app from there to get settings with the right paths.`, "warn")}
+    <div class="mcp-cfgs" id="mcp-cfgs">${cfgList(mcpSetup)}</div>
+    <details class="mt"><summary>ChatGPT and other websites</summary><p class="small">ChatGPT's connectors reach only servers on the public internet, so they cannot reach JobKit on your computer. Use the copy-and-paste buttons in any AI step instead: they open ChatGPT, Claude, Gemini or Perplexity with the prompt ready, and you paste (or share) the answer back.</p></details>
+    <details><summary>Ways to use an AI plan you already pay for</summary><ul class="small"><li><strong>Copy and paste:</strong> every AI step offers Open in ChatGPT, Claude, Gemini or Perplexity. No key needed, works on phones.</li><li><strong>AI tools on this computer:</strong> add Claude Code, Gemini CLI or Codex as a connection above, so JobKit's buttons use your plan.</li><li><strong>Your phone, through this computer:</strong> pair it from the Data page (serve --share), and it uses the same tools.</li><li><strong>The other way round:</strong> the settings above let those tools use JobKit.</li></ul></details>`)}</div>`;
+}
+function cfgList(setup) {
+  return configs(setup).map((c) => html`<div class="mcp-cfg"><div class="spread"><strong>${c.name}</strong><button type="button" class="small" data-act="copycfg" data-id="${c.id}" aria-label="Copy the ${c.name} settings">${icon("copy")} Copy</button></div><p class="faint small">${c.where}</p><pre class="paste-prompt" id="mcp-${c.id}" tabindex="0">${c.text}</pre></div>`);
+}
+async function fillTools() {
+  if (mcpSetup || !state.hasServer() || state.isDemo()) return;
+  try { mcpSetup = await state.serverCall("GET", "/api/mcp"); } catch { return; }
+  const box = document.getElementById("mcp-cfgs");
+  if (box) box.innerHTML = String(html`${cfgList(mcpSetup)}`);
 }

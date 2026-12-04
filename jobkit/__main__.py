@@ -66,6 +66,13 @@ def cmd_data(args):
         print(f"Imported {len(pack.get('data') or {})} kinds of data into {datastore.folders()}")
 
 
+def cmd_mcp(args):
+    """JobKit for your AI tools (Claude Code, Gemini CLI, Codex, Claude Desktop): an MCP server on stdin/stdout."""
+    from . import mcp
+
+    mcp.serve()
+
+
 def cmd_serve(args):
     from . import server
 
@@ -334,6 +341,9 @@ def main(argv=None):
     p.add_argument("target", nargs="?", default=None)
     p.add_argument("--all", action="store_true", help="get: ignore 'What the AI may see' (only for you, not for an AI)")
     p.set_defaults(run=cmd_data)
+
+    p = commands.add_parser("mcp", help="let AI tools (Claude Code, Gemini CLI, Codex …) use JobKit: an MCP server on stdin/stdout")
+    p.set_defaults(run=cmd_mcp)
 
     p = commands.add_parser("find", help="look for new jobs and update the list")
     p.add_argument("--only", help="read one source only, e.g. ashby, remotive, hn, feeds, boards, or a company name")

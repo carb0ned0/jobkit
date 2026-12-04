@@ -658,6 +658,22 @@ def fetch_text(req):
 
 # ---------------------------------------------------------------- data folder (web app under serve)
 
+@route("GET", "/api/mcp")
+def mcp_setup(req):
+    """What an AI tool needs to start JobKit's MCP server on this computer (python3 -m jobkit mcp)."""
+    import os
+    import sys
+    from pathlib import Path
+
+    from . import datastore
+
+    env = {"PYTHONPATH": str(Path(__file__).resolve().parent.parent)}
+    if os.environ.get("JOBKIT_DATA_DIR"):
+        env["JOBKIT_DATA_DIR"] = os.environ["JOBKIT_DATA_DIR"]
+    return {"python": sys.executable or "python3", "args": ["-m", "jobkit", "--data", str(P.root), "mcp"], "env": env,
+            "folder": str(datastore.root()), "access": datastore.access()}
+
+
 @route("GET", "/api/store")
 def store_list(req):
     from . import datastore

@@ -112,6 +112,31 @@ async function syncFromFolder() {
   if (queue.size) await flush();
 }
 
+// While the app is open: take what another program wrote to the data folder since (an AI tool through
+// python3 -m jobkit mcp, or the app in another window). Keys with changes still waiting to be saved here stay as they are.
+// Returns the keys that changed.
+let pulling = null;
+export function pullNewer() {
+  if (sync.mode !== "folder") return Promise.resolve([]);
+  return (pulling ||= (async () => {
+    const changed = [];
+    try {
+      const list = await server("GET", "/api/store");
+      for (const item of list.items || []) {
+        const k = item.key;
+        if (!KEYS.includes(k) || SECRET.has(k) || queue.has(k) || !((item.at || 0) > (stamps[k] || 0))) continue;
+        const rec = await server("GET", `/api/store/${k}`).catch(() => null);
+        if (!rec || rec.value === undefined) continue;
+        mem.set(k, rec.value); stamps[k] = rec.at || item.at; changed.push(k); sync.pulled++;
+        await idb("readwrite", (st) => st.put(rec.value, k)).catch(() => {});
+      }
+      if (changed.length) await idb("readwrite", (st) => st.put(stamps, "__at")).catch(() => {});
+      sync.lastSync = Date.now();
+    } catch { /* the server stopped: keep working from this copy */ }
+    return changed;
+  })().finally(() => { pulling = null; }));
+}
+
 export async function load() {
   for (const k of KEYS) mem.set(k, await idb("readonly", (st) => st.get(k)).catch(() => undefined));
   stamps = (await idb("readonly", (st) => st.get("__at")).catch(() => null)) || {};
