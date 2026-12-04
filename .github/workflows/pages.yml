@@ -28,12 +28,12 @@ jobs:
         run: python -m unittest discover -s tests
       - name: JavaScript tests
         run: node --test tests/js/*.test.js
-  deploy:
+  # Build and upload the site in one job, deploy it in the next: the deploy step looks the upload up
+  # straight away, and in the same job GitHub sometimes does not list it yet ("No artifacts named
+  # github-pages were found"). This is the layout of GitHub's own Pages workflow.
+  build:
     needs: test
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check that GitHub Pages is switched on
         env:
@@ -55,5 +55,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
