@@ -10,7 +10,7 @@ const CONF = [["ready", "Ready to use"], ["study-first", "Study first"], ["needs
 const CONF_TIP = "Ready to use: you can explain it for two minutes without notes; resumes use it. Study first: true, but revise it before claiming it. Facts missing: something is still unknown; resumes skip it.";
 const LEVELS = [["used", "By hand"], ["ai-built", "With AI agents"], ["course", "Course only"]];
 // Segmented buttons that write a value into the data (data-act + data-path).
-const segAct = (options, value, label, act, path) => html`<div class="seg" role="radiogroup" aria-label="${label}">${options.map(([v, t]) => html`<button type="button" role="radio" aria-checked="${String(v) === String(value)}" class="${String(v) === String(value) ? "on" : ""}" data-act="${act}" data-path="${path}" data-v="${v}">${t}</button>`)}</div>`;
+const segAct = (options, value, label, act, path) => html`<div class="seg" role="radiogroup" aria-label="${label}">${options.map(([v, t]) => html`<button type="button" role="radio" aria-checked="${String(!!(String(v) === String(value)))}" class="${String(v) === String(value) ? "on" : ""}" data-act="${act}" data-path="${path}" data-v="${v}">${t}</button>`)}</div>`;
 const SUMMARY_KINDS = [["general", "Any engineering job"], ["ai", "AI engineering"], ["voice", "Voice AI"], ["robotics", "Robotics and embedded"]];
 
 export async function viewProfile(step = "review") {
@@ -22,7 +22,7 @@ export async function viewProfile(step = "review") {
   const redraw = () => {
     const items = completeness(D), c = counts(items);
     setMain(html`${pageHead("Master CV", "Your hard facts. The AI writes the resume lines and summaries from them, and nothing that is not here can reach a resume.", html`<span id="dirty" class="badge warn" ${S.dirty ? "" : raw("hidden")}>Unsaved</span><button data-act="review-pdf">Review as PDF</button>${step === "advanced" || step === "review" ? "" : html`<button class="primary" data-act="save">Save</button>`}`)}
-      <div class="tabs" role="tablist">${STEPS.map(([id, label]) => { const n = items.filter((i) => i.step === id && i.level !== "optional").length; return html`<a role="tab" aria-selected="${step === id}" class="${step === id ? "on" : ""}" href="#/profile/${id}">${label}${n && id !== "review" ? html` <span class="badge warn">${n}</span>` : ""}</a>`; })}</div>
+      <div class="tabs" role="tablist">${STEPS.map(([id, label]) => { const n = items.filter((i) => i.step === id && i.level !== "optional").length; return html`<a role="tab" aria-selected="${String(!!(step === id))}" class="${step === id ? "on" : ""}" href="#/profile/${id}">${label}${n && id !== "review" ? html` <span class="badge warn">${n}</span>` : ""}</a>`; })}</div>
       ${body(step, D, d, items, c)}`);
     if (S.params.get("fix")) { highlight(S.params.get("fix")); S.params.delete("fix"); }
   };
@@ -136,7 +136,7 @@ function skillsStep(D) {
   const groups = [...new Set((D.skills || []).map((s) => s.group).filter(Boolean))];
   return card("Skills", html`<p class="faint">Say how you used each skill. Resumes list “Course only” skills only when a job asks for them.</p>
     <datalist id="skill-groups">${groups.map((g) => html`<option value="${g}">`)}</datalist>
-    <div class="table-wrap"><table><thead><tr><th>Skill</th><th>Group</th><th>How you used it ${tip("By hand: you wrote it yourself in a project. With AI agents: in a tool you built by directing AI coding agents. Course only: learned, not used yet.")}</th><th>Other names ${tip("Lets job postings match the same skill, for example ‘JS’ for JavaScript.")}</th><th></th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Skill</th><th>Group</th><th>How you used it ${tip("By hand: you wrote it yourself in a project. With AI agents: in a tool you built by directing AI coding agents. Course only: learned, not used yet.")}</th><th>Other names ${tip("Lets job postings match the same skill, for example ‘JS’ for JavaScript.")}</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
     ${(D.skills || []).map((s, i) => html`<tr><td><input data-path="skills.${i}.name" value="${s.name}" aria-label="Skill"></td><td><input data-path="skills.${i}.group" value="${s.group || ""}" list="skill-groups" aria-label="Group"></td>
       <td>${segAct(LEVELS, s.level || "used", "How you used it", "level", `skills.${i}.level`)}</td>
       <td><input data-path="skills.${i}.aliases" data-type="list" value="${(s.aliases || []).join(", ")}" aria-label="Other names"></td><td>${moveButtons(`skills.${i}`)}</td></tr>`)}</tbody></table></div>

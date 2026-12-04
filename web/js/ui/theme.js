@@ -24,14 +24,32 @@ function hexToHsl(hex) {
 const hsl = (h, s, l) => `hsl(${h} ${Math.max(0, Math.min(100, s))}% ${Math.max(0, Math.min(100, l))}%)`;
 export const isDark = () => { const m = ui().mode; return m === "dark" || (m === "system" && matchMedia("(prefers-color-scheme: dark)").matches); };
 
+// Relative luminance (WCAG) of hsl(h s% l%).
+export function luminance(h, s, l) {
+  s /= 100; l /= 100;
+  const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  const lin = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(f(0)) + 0.7152 * lin(f(8)) + 0.0722 * lin(f(4));
+}
+export const contrast = (y1, y2) => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
+// The lightness for accent text in light mode: 42% where that is dark enough (indigo, blue, red, purple), darker
+// for colours that look light at the same lightness (teal, green, orange), so links, badges and scores keep at
+// least 4.5:1 on white and on the tinted surfaces (contrast 5.4 on white leaves room for the tints).
+export function accentLightness(h, s, start = 42, minContrast = 5.4) {
+  let l = start;
+  while (l > 18 && contrast(luminance(h, s, l), 1) < minContrast) l -= 1;
+  return l;
+}
+
 // Tonal roles in the spirit of Material 3: primary, on-primary, container, on-container, tinted surfaces.
 export function palette(seed, dark) {
   const [h, s0] = hexToHsl(seed), s = Math.max(35, Math.min(85, s0));
+  const al = accentLightness(h, s);
   return dark ? {
     "--accent": hsl(h, s - 10, 76), "--accent-2": hsl(h, s - 10, 84), "--accent-ink": hsl(h, s, 16), "--accent-soft": hsl(h, s * 0.45, 22), "--accent-line": hsl(h, s * 0.4, 34), "--on-accent-soft": hsl(h, s - 15, 88),
     "--bg": hsl(h, 10, 7), "--surface": hsl(h, 10, 10), "--surface-2": hsl(h, 10, 13), "--surface-3": hsl(h, 9, 18), "--line": hsl(h, 8, 19), "--line-2": hsl(h, 8, 26),
   } : {
-    "--accent": hsl(h, s, 42), "--accent-2": hsl(h, s, 35), "--accent-ink": "#ffffff", "--accent-soft": hsl(h, s, 94), "--accent-line": hsl(h, s - 10, 84), "--on-accent-soft": hsl(h, s, 22),
+    "--accent": hsl(h, s, al), "--accent-2": hsl(h, s, al - 7), "--accent-ink": "#ffffff", "--accent-soft": hsl(h, s, 94), "--accent-line": hsl(h, s - 10, 84), "--on-accent-soft": hsl(h, s, accentLightness(h, s, 22, 9)),
     "--bg": hsl(h, 25, 98), "--surface": "#ffffff", "--surface-2": hsl(h, 20, 96), "--surface-3": hsl(h, 16, 92), "--line": hsl(h, 14, 90), "--line-2": hsl(h, 12, 83),
   };
 }

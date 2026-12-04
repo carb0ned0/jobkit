@@ -76,7 +76,7 @@ function youStep(o, nav) {
   const p = state.profile()?.person || {}, ex = /example/i.test(p.name || "");
   return card(iconTitle("user", "About you", "you"), html`<p class="muted">Only hard facts. The AI writes the sentences later, and only from what you give.</p>
     <div class="form-grid"><div>${input("Full name", "person.name", ex ? "" : p.name)}</div><div>${input("Email", "person.email", ex ? "" : p.email, { type: "email" })}</div><div>${input("City", "person.city", ex ? "" : p.city)}</div>
-    <div><label>Experience</label><div class="seg" role="radiogroup" aria-label="Experience">${LEVELS.map(([v, t]) => html`<button type="button" role="radio" aria-checked="${(o.data?.level || "fresher") === v}" class="${(o.data?.level || "fresher") === v ? "on" : ""}" data-act="level" data-v="${v}">${t}</button>`)}</div></div></div>
+    <div><label>Experience</label><div class="seg" role="radiogroup" aria-label="Experience">${LEVELS.map(([v, t]) => html`<button type="button" role="radio" aria-checked="${String(!!((o.data?.level || "fresher") === v))}" class="${(o.data?.level || "fresher") === v ? "on" : ""}" data-act="level" data-v="${v}">${t}</button>`)}</div></div></div>
     <h3>${icon("file")} Have an old resume or LinkedIn summary?</h3><p class="faint small">Paste it and the AI copies the facts into your master CV. Every line is marked “Facts missing” until you check it.</p>
     <textarea id="ob-resume" rows="6" placeholder="Paste your resume text here (optional)"></textarea>
     <div class="row mt"><button data-act="resume">${icon("spark")} Draft my facts from it</button><span class="faint small" id="ob-resume-out"></span></div>
@@ -131,8 +131,8 @@ function goalsStep(o, nav) {
     <textarea id="ob-wish" rows="3" placeholder="For example: customer support in Bengaluru, a nursing job abroad, or building AI products at a startup">${d.wish || ""}</textarea>
     <div class="row mt"><button class="primary" data-act="propose">${icon("spark")} Suggest my target jobs</button>${d.why ? html`<span class="faint small">${d.why}</span>` : ""}</div>
     <div class="row mt"><input id="ob-own" class="search" placeholder="Not in the list? Type any job, for example: dental nurse" data-ob-enter><button data-act="ownrole">${icon("plus")} Add this kind of job</button></div>
-    ${(state.prefs()?.ui?.custom_roles || []).length ? html`<p class="faint small mt">Your own kinds of job</p><div class="chips">${state.prefs().ui.custom_roles.map((r) => html`<button type="button" class="chip ${u.targets.includes(r.id) ? "on" : ""}" data-act="role" data-id="${r.id}" aria-pressed="${u.targets.includes(r.id)}">${r.name}</button>`)}</div>` : ""}
-    ${groups.filter((g) => g !== "Your own kinds of job").map((g) => html`<p class="faint small mt">${g}</p><div class="chips">${CATALOG.roles.filter((r) => r.group === g).map((r) => html`<button type="button" class="chip ${u.targets.includes(r.id) ? "on" : ""}" data-act="role" data-id="${r.id}" aria-pressed="${u.targets.includes(r.id)}">${r.name}</button>`)}</div>`)}
+    ${(state.prefs()?.ui?.custom_roles || []).length ? html`<p class="faint small mt">Your own kinds of job</p><div class="chips">${state.prefs().ui.custom_roles.map((r) => html`<button type="button" class="chip ${u.targets.includes(r.id) ? "on" : ""}" data-act="role" data-id="${r.id}" aria-pressed="${String(!!(u.targets.includes(r.id)))}">${r.name}</button>`)}</div>` : ""}
+    ${groups.filter((g) => g !== "Your own kinds of job").map((g) => html`<p class="faint small mt">${g}</p><div class="chips">${CATALOG.roles.filter((r) => r.group === g).map((r) => html`<button type="button" class="chip ${u.targets.includes(r.id) ? "on" : ""}" data-act="role" data-id="${r.id}" aria-pressed="${String(!!(u.targets.includes(r.id)))}">${r.name}</button>`)}</div>`)}
     <p class="faint small mt">Choose up to 3. They set your job search and your learning plan.</p>${nav(u.targets.length > 0)}`);
 }
 async function propose(el) {

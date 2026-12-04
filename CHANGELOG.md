@@ -2,6 +2,17 @@
 
 Newest first. Each version also shows inside the app ("What's new") after it updates.
 
+## 5.4.0 (2026-12-04)
+
+- An app on every screen: on phones a bottom bar with labels, large page titles that move into the top bar as you scroll, a back button on inner pages, and dialogs as bottom sheets you pull down to close. **More** shows every page as a grid. Tablets and small windows get a rail, computers the full menu. The layout follows the window size, so a tablet on its side or a narrow window gets what fits.
+- Install JobKit as an app on Android, iPhone, iPad, Windows, macOS, Linux and ChromeOS: an **Install the app** button where the browser offers it, and the exact steps where it does not (Safari, Firefox, Samsung Internet). Installed, it opens full screen from its own icon, with shortcuts and offline use.
+- Search everything: the magnifier (or Ctrl/⌘+K) finds pages, actions, courses, lessons and saved jobs. Keyboard keys: g then h, j, l, c, a or w.
+- Share into JobKit from any app (installed app on Android and computers): add a job link as a job or to your library, or send a chat app's answer straight into a waiting AI step. Share buttons on jobs and cheat sheets.
+- Copy and paste with your own chat app in one tap: buttons open ChatGPT, Claude, Gemini, Perplexity or Copilot with the prompt copied (and already typed in ChatGPT, Claude and Perplexity), and **Paste the answer** brings it back.
+- AI tools can use JobKit: `python3 -m jobkit mcp` is an MCP server for Claude Code, Gemini CLI, Codex, Claude Desktop and others (search and add jobs, change a status, read your CV, plan and courses, write lessons). The AI page shows each app's settings with a Copy button. It follows What the AI may see and keeps the version before every change; the open app shows changes when you come back to it.
+- More AI services under OpenAI-style: Mistral, DeepSeek, xAI, Together, Fireworks and llama.cpp.
+- Accessibility (WCAG 2.2 AA): every theme colour now keeps text readable (teal, green and orange were too light), toggles and choices tell screen readers whether they are on, each new page is announced, focus stays in dialogs, links in text are underlined, and fields ask for the right phone keyboard and autofill. Checked with axe-core on every page: no issues left.
+
 ## 5.3.0 (2026-12-04)
 
 - Course builder: build a whole course in one go, or several courses one after another. Everything from start to end (the outline, every lesson, practice sets, pre-checks, unit tests, the placement test, a final exam, project guides, a cheat sheet with glossary and interview questions), or only the parts you choose: just the outline, the modules, the practice or the test sets.

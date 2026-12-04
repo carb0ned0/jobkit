@@ -24,7 +24,7 @@ It runs two ways, from the same code:
 - **Resume studio.** Keeps every true fact about you in one master CV. For each job it drafts a
   one-page resume by choosing and ordering your own lines. A fact check refuses any tool, number
   or skill that is not in your master CV, also in text written by AI.
-- **AI, your way.** Claude, Gemini, OpenAI, OpenRouter, Groq, Ollama, a terminal AI tool on your
+- **AI, your way.** Claude, Gemini, OpenAI, OpenRouter, Groq, Mistral, DeepSeek, xAI, Ollama, LM Studio, a terminal AI tool on your
   own computer (Claude Code, Gemini CLI or Codex CLI, with your own plan), or **copy and paste**
   with the chat app you already use (no key needed). The top bar shows the AI's real state and the
   provider's exact error message. AI rewords lines, reads job text from any site,
@@ -37,8 +37,15 @@ It runs two ways, from the same code:
   tests, a placement test, a final exam, project guides, a cheat sheet with glossary and interview
   questions, or only the parts you choose, with options for level, length, practice, tests, sources,
   language and pace. A dashboard shows your progress, study time and next lesson.
-- **Made for phones too.** Every page fits a phone screen, and long AI answers, links and code never
-  make the page wider or freeze it (checked at 320 to 1440 px by `scripts/mobile_check.mjs`).
+- **An app on every screen.** Phones get a bottom bar, large titles, back buttons and bottom sheets you
+  pull down to close; tablets a rail; computers the full menu and keyboard shortcuts (Ctrl/⌘+K searches
+  everything). Install it from the browser on Android, iPhone, iPad, Windows, macOS, Linux and ChromeOS:
+  its own icon, full screen, offline, and a share target for links and posts from other apps. Built to
+  WCAG 2.2 AA and checked with axe-core, at 320 to 1440 px and on phones held sideways.
+- **Works with your AI tools.** Copy-and-paste steps open ChatGPT, Claude, Gemini or Perplexity with
+  the prompt ready. Claude Code, Gemini CLI, Codex, Claude Desktop and other MCP apps can use JobKit
+  through `python3 -m jobkit mcp` (search and add jobs, read your CV and courses, write lessons),
+  following what you let the AI see.
 - **Job market research.** Keeps every posting it reads for 30 days, with filters, presets,
   trends and AI insights. Each run suggests more company boards, checked live before they are added.
 - **Skills, tests and a plan.** AI research on the skills your target jobs need, placement tests,
@@ -135,6 +142,7 @@ python3 -m jobkit draft 12            draft a resume for job 12
 python3 -m jobkit resume 12           check and build its PDF
 python3 -m jobkit plan                print your learning plan
 python3 -m jobkit learn refresh       market data, official skill lists, link checks
+python3 -m jobkit mcp                 let AI tools (Claude Code, Gemini CLI, Codex …) use JobKit (MCP over stdio)
 python3 -m jobkit export-public DIR   copy only the program into DIR and check it for personal details
 python3 scripts/build_data.py         rebuild web/data from the catalog (add --refresh for link checks)
 python3 -m unittest discover -s tests  Python tests

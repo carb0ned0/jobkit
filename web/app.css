@@ -7,7 +7,7 @@
 /* =================================================================== tokens */
 :root {
   --bg: #f6f6fa; --surface: #ffffff; --surface-2: #f2f2f7; --surface-3: #e8e8f0;
-  --ink: #15161c; --ink-2: #474c5a; --ink-3: #6b7080; --line: #e3e4ec; --line-2: #d2d4de;
+  --ink: #15161c; --ink-2: #474c5a; --ink-3: #5e6373; --line: #e3e4ec; --line-2: #d2d4de;
   --accent: #4f46e5; --accent-2: #4338ca; --accent-ink: #ffffff; --accent-soft: #eef0ff; --accent-line: #c9ccfb; --on-accent-soft: #23206b;
   --good: #137a3c; --good-soft: #e6f6ec; --warn: #9a5b00; --warn-soft: #fdf3e1; --bad: #b42318; --bad-soft: #fdecea;
   --info: #1d4ed8; --info-soft: #eaf1fe;
@@ -17,7 +17,7 @@
   --c-apps: #00796b; --c-apps-soft: #dcf3ee;
   --c-learn: #237a3b; --c-learn-soft: #e2f3e5;
   --c-market: #8a2bb0; --c-market-soft: #f4e6fa;
-  --c-ai: #b25e00; --c-ai-soft: #fdefd8;
+  --c-ai: #9a5100; --c-ai-soft: #fdefd8;
   --c-you: #46596a; --c-you-soft: #e7edf1;
   --shadow-1: 0 1px 2px rgba(18, 18, 40, .05), 0 1px 3px rgba(18, 18, 40, .04);
   --shadow-2: 0 12px 32px -12px rgba(18, 18, 40, .22), 0 4px 10px -6px rgba(18, 18, 40, .10);
@@ -85,7 +85,7 @@ small, .small { font-size: var(--t-sm); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .warn-text { color: var(--warn); } .ok-line { color: var(--good); } .no-line { color: var(--ink-3); }
 hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-4) 0; }
-details > summary { cursor: pointer; }
+details > summary { cursor: pointer; min-height: 24px; }
 /* icons from the sprite: a sensible size wherever they sit (any more specific rule wins) */
 :where(svg[aria-hidden="true"]) { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 :where(h2, h3) > svg { margin-right: 6px; color: var(--area, var(--accent)); }
@@ -850,7 +850,8 @@ span.cov-cell { cursor: default; padding: 1px 7px; display: inline-block; }
 .wf-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); padding: var(--s-3) var(--s-4); min-width: 0; box-shadow: var(--shadow-1); transition: border-color var(--med) var(--ease), opacity var(--med); }
 .wf-step.running .wf-card { border-color: var(--accent-line); }
 .wf-step.waiting .wf-card { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
-.wf-step.off .wf-card { opacity: .62; }
+.wf-step.off .wf-card { background: var(--surface-2); border-style: dashed; box-shadow: none; }
+.wf-step.off .wf-card-title strong, .wf-step.off .wf-card h3 { color: var(--ink-2); }
 .wf-step.off .wf-about { text-decoration: none; }
 .wf-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); flex-wrap: wrap; }
 .wf-card-title { display: grid; gap: 0; min-width: 0; }
@@ -1146,3 +1147,19 @@ body::after { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-
 .mcp-cfgs { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
 .mcp-cfg .paste-prompt { margin-top: var(--s-1); max-height: 180px; }
 .mcp-cfg p { margin: 2px 0 0; }
+
+/* muted text on highlighted (accent-tinted) cards keeps 4.5:1 in every colour and in dark mode (v5.4) */
+label.preset-card:has(input:checked), label.part:has(input:checked), .js-step.next a, .lesson-row.next { --ink-3: color-mix(in srgb, var(--on-accent-soft) 82%, var(--accent-soft)); }
+/* links inside running text are underlined, not told apart by colour alone (WCAG 1.4.1) */
+p a:not([class]), .prose a:not([class]), .notice a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* very narrow phones: the daily card's buttons say enough on their own (the region keeps its name) */
+@media (max-width: 419px) { .banner.daily > div { display: none; } .banner.daily { justify-content: flex-end; padding-left: 6px; } }
+/* phones held sideways (short screens): slimmer banners and bars, so the page keeps most of the height */
+@media (max-height: 500px) and (orientation: landscape) {
+  .demo-banner { padding: 3px 12px; }
+  .demo-banner button { min-height: 32px; padding-block: 0; }
+  .banner.daily { margin-top: 4px; padding-block: 3px; }
+  .banner.daily button { min-height: 34px; }
+  .banner.daily .wide-only { display: none; }
+  .banner.daily .narrow-only:not([data-d]) { display: inline; }
+}

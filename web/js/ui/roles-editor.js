@@ -73,14 +73,14 @@ export function rolesEditor(prefs, { compact = false, counts = null } = {}) {
       <p class="faint small">JobKit adds the job's name as a title word. Add more words below, or let the AI suggest them.</p>
     </div>
     <details class="re-wish"><summary>${icon("spark")} Describe what you want, and let the AI pick</summary>
-      <div class="row mt-sm"><input id="re-wish" placeholder="For example: I like working with children, in Pune" maxlength="300" data-re-enter="re-wish"><button type="button" data-act="re-wish">Suggest</button></div></details>
+      <div class="row mt-sm"><input id="re-wish" aria-label="Something you would like in a job" placeholder="For example: I like working with children, in Pune" maxlength="300" data-re-enter="re-wish"><button type="button" data-act="re-wish">Suggest</button></div></details>
     ${mine.length ? html`<h4 class="re-h">Your own kinds of job</h4><ul class="list re-own">${mine.map((r) => html`<li>
       <div class="spread"><label class="check"><input type="checkbox" data-re-on="${r.id}" ${ch.has(r.id) ? raw("checked") : ""}> <strong>${r.name}</strong></label>
         <span class="row nowrap"><button type="button" class="small ghost" data-act="re-ai" data-id="${r.id}">${icon("spark")} Suggest words</button><button type="button" class="small danger-ghost" data-act="re-del" data-id="${r.id}" aria-label="Remove ${r.name}">Remove</button></span></div>
       <div class="chips mt-xs">${r.match.map((w) => html`<span class="chip">${w}<button type="button" class="chip-x" data-act="re-unword" data-id="${r.id}" data-w="${w}" aria-label="Remove the word ${w}">×</button></span>`)}
         <span class="re-word"><input data-re-word="${r.id}" data-re-enter="re-addword" data-id="${r.id}" placeholder="+ title word" aria-label="Add a title word for ${r.name}" maxlength="40"></span></div></li>`)}</ul>` : ""}
     ${compact ? "" : html`<details class="re-cat" ${chosen.length ? "" : raw("open")}><summary>All kinds of job in JobKit (${CATALOG.roles.filter((r) => r.kind !== "custom").length})</summary>
-      ${groups.map((g) => html`<p class="faint small mt-sm">${g}</p><div class="chips">${CATALOG.roles.filter((r) => r.group === g && r.kind !== "custom").map((r) => html`<button type="button" class="chip ${ch.has(r.id) ? "on" : ""}" data-act="re-pick" data-id="${r.id}" aria-pressed="${ch.has(r.id)}">${r.name}</button>`)}</div>`)}</details>`}
+      ${groups.map((g) => html`<p class="faint small mt-sm">${g}</p><div class="chips">${CATALOG.roles.filter((r) => r.group === g && r.kind !== "custom").map((r) => html`<button type="button" class="chip ${ch.has(r.id) ? "on" : ""}" data-act="re-pick" data-id="${r.id}" aria-pressed="${String(!!(ch.has(r.id)))}">${r.name}</button>`)}</div>`)}</details>`}
   </div>`;
 }
 

@@ -24,8 +24,44 @@ Do not use a private or incognito window: it forgets everything when you close i
 **The menu.** On the left are your journey (Job market → Targets → Skills you need → Plan → Courses →
 Library) with a slim line showing how many of its 5 steps you have started, then Apply and You (You can
 fold away). The arrow at the top makes the menu narrow: then it shows 6 main pages, each an icon with a
-short name, and **More** opens every other page. On a phone, use the bar at the bottom and the menu
-button.
+short name, and **More** opens every other page.
+
+**Phones, tablets and computers.** JobKit arranges itself by the size of the window, not by the kind of
+device, so a phone, a tablet on its side and a small computer window each get the layout that fits:
+
+| Window | Navigation | Dialogs |
+|---|---|---|
+| Phone (under 600 px wide) | A bar at the bottom: Home, Workflow, Jobs, Learn and **More**, which opens every page as a grid of icons. The page title shows large at the top and moves into the top bar when you scroll. Inner pages (a course, a lesson, a job) get a **back** button. | Slide up from the bottom as sheets. Pull a sheet down by its handle to close it, or press its close button. |
+| Tablet or small window (600 to 1023 px) | A narrow rail of icons on the left. | Centred. |
+| Computer (1024 px and wider) | The full menu on the left (the arrow makes it narrow). | Centred. |
+
+**Search everything:** the magnifier in the top bar (or **Ctrl+K**, **⌘K** on a Mac) searches pages,
+actions, your courses and lessons, and your saved jobs. Arrow keys move, Enter opens, Escape closes.
+On a keyboard, **g** then **h**, **j**, **l**, **c**, **a** or **w** goes to Home, Jobs, Learning, Courses,
+Applications or Workflow, and **/** searches on pages that have a search box.
+
+### Install it as an app (phone, tablet or computer)
+
+JobKit can be installed like an app from the browser, without an app store. It then opens full screen
+from its own icon, shows in the app switcher and works offline. **More → Install the app** (on a phone),
+**Settings and tests → Install the app**, or the card on Home shows the right steps for your browser:
+
+- **Android** (Chrome, Edge, Samsung Internet, Firefox): press **Install**, or the browser menu → Install app.
+- **iPhone and iPad** (Safari, and Chrome on iOS 16.4+): Share → **Add to Home Screen**.
+- **Windows, macOS, Linux, ChromeOS** (Chrome, Edge, Brave, Opera): the install icon in the address bar.
+  Safari on a Mac: File → **Add to Dock**. Firefox on computers cannot install web apps; use it in a tab.
+
+Long-press (or right-click) the installed icon for shortcuts to Jobs, Learning, the Course builder and
+the Workflow.
+
+### Use it with your other apps
+
+- **Share into JobKit** (installed app on Android, Windows, ChromeOS and Linux): in any app, Share a job
+  link or a posting and choose JobKit. It offers **Add it as a job**, **Add it to my library** or
+  **Copy it**. If a copy-and-paste AI step is waiting, the shared text goes straight into its answer box.
+- **On iPhone and iPad**, copy the text, then press **Paste the answer** (or paste into the job form).
+- **Share out:** the **Share** buttons on a job and on a course's cheat sheet open your phone's or
+  computer's share menu (Messages, Mail, WhatsApp, Drive…), or copy the text where there is none.
 
 ## 2. Try the demo first (optional)
 
@@ -216,7 +252,31 @@ steps, press **Save and test**. The tested connection is used at once. You can s
 | AI tool on this computer | Your own plan | Only when you run JobKit on your computer (`python3 -m jobkit serve`, then open `/web/`). **Claude Code**, **Gemini CLI** or **Codex CLI**, signed in with your account. Each request runs in an empty folder, so the tool cannot see your files. |
 | Claude API / OpenAI API | Paid per use | Keys from the Claude Console or the OpenAI platform (not included in Claude Pro or ChatGPT Plus). |
 | OpenRouter, Groq, Ollama | Free options exist | Ollama runs a model on your own computer. |
-| Copy and paste | Free | You paste the prompt into any chat app and paste the answer back. |
+| Mistral, DeepSeek, xAI, Together, Fireworks, LM Studio, llama.cpp | Varies | Under **OpenAI-style service**: pick the preset, paste the key (local ones need none). Any other service with an OpenAI-style address works too. |
+| Copy and paste | Free | Use the ChatGPT, Claude, Gemini or Perplexity plan you already have, on a phone too. See below. |
+
+**Copy and paste with your chat app.** When no AI is connected, each AI step shows its prompt and buttons
+for **ChatGPT**, **Claude**, **Gemini**, **Perplexity** and **Copilot**. One tap copies the prompt and opens
+the app or site; ChatGPT, Claude and Perplexity open with the prompt already typed when it is short
+enough. Send it, copy the answer, come back and press **Paste the answer** (or share the answer to the
+installed JobKit on Android), then **Use this answer**. The app you used last comes first.
+
+**Use JobKit from your AI tools (MCP).** Claude Code, Gemini CLI, Codex, Claude Desktop, Cursor and other
+apps that take MCP servers can work with your JobKit data: search your jobs, read one, add a job, change
+a job's status, list applications, read your master CV, learning plan and courses, and write a lesson
+into a course. This needs JobKit running on your computer with your data in the data folder
+(`python3 -m jobkit serve`). Open **AI → Use JobKit from your AI tools**: it shows the exact settings for
+each app, with this computer's paths, and a Copy button. For example, for Claude Code:
+
+```
+claude mcp add jobkit --scope user -- python3 -m jobkit mcp
+```
+
+(run it from the JobKit folder, or copy the full line from the AI page, which works from anywhere). The
+tools follow **What the AI may see**: a kind of data you switched off is neither read nor changed, and
+your name, email and phone are hidden unless you allow them. Every change keeps the version before it
+(the last 20, in `data/app/.history`). The open app picks up changes when you come back to it. ChatGPT's
+connectors reach only servers on the public internet, so use copy and paste with ChatGPT.
 
 - **Model and thinking:** after a connection works, choose its model for **heavy work** (designing
   courses, lessons, research, resumes) and, if you like, a smaller one for **light work** (sorting,
@@ -274,6 +334,13 @@ steps, press **Save and test**. The tested connection is used at once. You can s
 reduce motion, the start page, and a collapsed sidebar (the button at the top of the menu shrinks
 it to icons).
 
+**Accessibility.** JobKit is built to WCAG 2.2 AA: everything works with a keyboard (a visible ring shows
+where you are, and dialogs keep the focus inside until you close them), screen readers hear the name of
+each new page, every theme colour keeps text readable in light and dark, the text size goes up to 125%
+and the browser zoom to 200% without anything getting cut off, and **Reduce motion** (or the system
+setting) turns animations off. Gestures always have a button too: a sheet you can pull down also has a
+close button.
+
 ## 10. Your data, your devices and backups
 
 **On the website** everything is saved in this browser, on this computer.
@@ -291,7 +358,8 @@ never exported. The browser keeps a copy too, so the app also works offline. Cha
    Paired devices are listed there; **Sign out** removes one. Do not share on public Wi-Fi.
 
 **AI in the terminal:** `python3 -m jobkit data list`, `get KEY`, `export`, `import FILE`, `path`.
-It follows **What the AI may see** (name, email and phone are hidden unless you allow them).
+It follows **What the AI may see** (name, email and phone are hidden unless you allow them). For AI tools
+that take MCP servers, `python3 -m jobkit mcp` gives them tools instead (section 7).
 
 **Backups**
 - On the website, another browser or computer starts empty: move your data with a backup.

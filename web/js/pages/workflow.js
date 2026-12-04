@@ -82,7 +82,7 @@ export async function viewWorkflow() {
               <div class="wf-card">
                 <div class="wf-card-head">
                   <div class="wf-card-title"><span class="faint small">Step ${i + 1}</span><strong>${st.name}</strong></div>
-                  ${st.modes.length > 1 ? html`<div class="seg seg-sm" role="radiogroup" aria-label="Mode for ${st.name}">${st.modes.map((m) => html`<button type="button" role="radio" aria-checked="${m === mode}" class="${m === mode ? "on" : ""}" data-act="mode" data-id="${st.id}" data-v="${m}" ${live ? raw("disabled") : ""}>${MODE_TEXT[m]}</button>`)}</div>` : badge("You send it", "info")}
+                  ${st.modes.length > 1 ? html`<div class="seg seg-sm" role="radiogroup" aria-label="Mode for ${st.name}">${st.modes.map((m) => html`<button type="button" role="radio" aria-checked="${String(!!(m === mode))}" class="${m === mode ? "on" : ""}" data-act="mode" data-id="${st.id}" data-v="${m}" ${live ? raw("disabled") : ""}>${MODE_TEXT[m]}</button>`)}</div>` : badge("You send it", "info")}
                 </div>
                 <p class="wf-about">${st.about}</p>
                 ${stt === "running" ? html`<p class="wf-now small">${raw('<span class="spin"></span>')} ${String((run.log || []).at(-1) || "Working…").replace(/^\S+\s{2}/, "")}</p>` : ""}

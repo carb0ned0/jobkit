@@ -220,7 +220,7 @@ export function openActivity() {
   statusOpen = false;
   panelOpen = true;
   openDrawer(html`<div class="act-top"><h2>AI activity</h2><p class="faint small">What the AI is doing, step by step, and which model answers. Close this any time; work continues.</p>
-    <div class="row act-bar"><div class="seg" id="act-filters" role="group" aria-label="Show">${[["all", "All"], ["running", "Running"], ["failed", "Failed"]].map(([f, t]) => html`<button type="button" data-f="${f}" class="${filter === f ? "on" : ""}" aria-pressed="${filter === f}">${t}<span class="n"></span></button>`)}</div>
+    <div class="row act-bar"><div class="seg" id="act-filters" role="group" aria-label="Show">${[["all", "All"], ["running", "Running"], ["failed", "Failed"]].map(([f, t]) => html`<button type="button" data-f="${f}" class="${filter === f ? "on" : ""}" aria-pressed="${String(!!(filter === f))}">${t}<span class="n"></span></button>`)}</div>
       <button type="button" class="ghost small" id="act-clear" data-clear>Clear finished</button></div></div><div id="act-body" class="act-body"></div>`, { opener: $("#activity-pill") });
   const d = $("#drawer");
   d.classList.add("act-drawer");

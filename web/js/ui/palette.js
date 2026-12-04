@@ -80,7 +80,7 @@ export function openPalette(initial = "") {
   wrap._opener = document.activeElement;
   wrap.className = "modal palette-modal";
   wrap.innerHTML = `<div class="modal-box palette-box" role="dialog" aria-modal="true" aria-label="Search JobKit">
-    <div class="palette-field"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search pages, actions, courses, lessons and jobs" placeholder="Search pages, courses, lessons, jobs…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button type="button" class="ghost small" data-close aria-label="Close">Cancel</button></div>
+    <div class="palette-field"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search pages, actions, courses, lessons and jobs" placeholder="Search pages, courses, lessons, jobs…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button type="button" class="ghost small" data-close>Cancel</button></div>
     <ul id="pal-list" class="palette-list" role="listbox" aria-label="Results"></ul><p class="palette-hint faint small" aria-hidden="true">↑ ↓ to move · Enter to open · Esc to close</p></div>`;
   document.body.append(wrap);
   const input = wrap.querySelector("input"), list = wrap.querySelector("ul");
@@ -88,7 +88,7 @@ export function openPalette(initial = "") {
   const draw = () => {
     shown = rank(all, input.value);
     active = Math.min(active, Math.max(0, shown.length - 1));
-    list.innerHTML = shown.length ? shown.map((x, i) => `<li id="pal-${i}" role="option" aria-selected="${i === active}" data-i="${i}" data-area="${esc(x.area)}"><span class="ic"><svg aria-hidden="true"><use href="#i-${esc(x.icon)}"/></svg></span><span class="pl-t"><span class="pl-l">${esc(x.label)}</span><span class="pl-s">${esc(x.sub)}</span></span><span class="pl-k">${x.kind}</span></li>`).join("")
+    list.innerHTML = shown.length ? shown.map((x, i) => `<li id="pal-${i}" role="option" aria-selected="${String(!!(i === active))}" data-i="${i}" data-area="${esc(x.area)}"><span class="ic"><svg aria-hidden="true"><use href="#i-${esc(x.icon)}"/></svg></span><span class="pl-t"><span class="pl-l">${esc(x.label)}</span><span class="pl-s">${esc(x.sub)}</span></span><span class="pl-k">${x.kind}</span></li>`).join("")
       : `<li class="palette-empty" role="option" aria-disabled="true" aria-selected="false">Nothing found for “${esc(input.value)}”</li>`;
     input.setAttribute("aria-activedescendant", shown.length ? `pal-${active}` : "");
   };
@@ -127,7 +127,7 @@ export function setup() {
     if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector("body > .modal:not([hidden]), #modal:not([hidden])")) return;
     if (e.key === "/") {
       e.preventDefault();
-      const field = document.querySelector('#main input[type="search"], #main .search input, #main input[name="q"]');
+      const field = document.querySelector('#main input[type="search" enterkeyhint="search"], #main .search input, #main input[name="q"]');
       return field ? field.focus() : openPalette();
     }
     if (e.key === "g") { g = Date.now(); return; }

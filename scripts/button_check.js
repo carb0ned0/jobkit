@@ -10,7 +10,7 @@ window.buttonCheck = async function buttonCheck({ routes = null, wait = 1300 } =
     "#/learn/course/python?tab=tests", "#/learn/course/python?tab=tests&unit=0", "#/learn/course/python?tab=tests&exam=1", "#/learn/course/python?tab=projects", "#/learn/course/python?tab=notes",
     "#/learn/course/python/u1-l2", "#/learn/test/python", "#/learn/review", "#/learn/library", "#/jobs", "#/pipeline", "#/studio/6", "#/workflow", "#/profile", "#/ai", "#/data", "#/app", "#/help"];
   // attributes that other listeners handle (forms, segmented controls, dialogs, tag inputs, page-level listeners)
-  const OTHER = ["data-seg", "data-c", "data-x", "data-u", "data-dact", "data-mact", "data-st", "data-stop", "data-f", "data-fold", "data-clear", "data-tag", "data-tags", "data-rm", "data-add", "data-v", "data-tab", "data-sort", "data-page", "data-move", "data-del"];
+  const OTHER = ["data-seg", "data-c", "data-x", "data-u", "data-dact", "data-mact", "data-st", "data-stop", "data-f", "data-fold", "data-clear", "data-tag", "data-tags", "data-rm", "data-add", "data-v", "data-tab", "data-sort", "data-page", "data-move", "data-del", "data-install", "data-install-x", "data-sh", "data-close"];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const visible = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("details:not([open]), [hidden]"); };
   const name = (el) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || el.textContent || el.title || "").trim().replace(/\s+/g, " ").slice(0, 28)}"${el.dataset.act ? ` [${el.dataset.act}]` : ""}`;

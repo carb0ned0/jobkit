@@ -28,7 +28,9 @@ window.layoutCheck = async function layoutCheck({ routes = null, wait = 1300, st
   const clipped = (el, r) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === "auto" || o === "scroll" || o === "hidden") { const b = p.getBoundingClientRect(); if (r.bottom <= b.top + 1 || r.top >= b.bottom - 1) return true; } } return false; };
   const name = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""} "${el.textContent.trim().slice(0, 24)}"`;
   // past the right edge, except inside boxes that scroll sideways on purpose, or text an ellipsis cuts off
-  const pastEdge = (sel, W) => [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.right > W + 1 && visible(el) && !el.closest(".table-wrap, .flow-wrap, .tabs, pre, .board, .side, [hidden]"); }).slice(0, 3).map(name);
+  // inside a box that cuts off or scrolls its own overflow (and that box fits): what sticks out cannot be seen
+  const clippedX = (el, W) => { for (let p = el.parentElement; p && p.id !== "main" && p !== document.body; p = p.parentElement) { if (getComputedStyle(p).overflowX !== "visible" && p.getBoundingClientRect().right <= W + 1) return true; } return false; };
+  const pastEdge = (sel, W) => [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.right > W + 1 && visible(el) && !el.closest(".table-wrap, .flow-wrap, .tabs, pre, .board, .side, [hidden]") && !clippedX(el, W); }).slice(0, 3).map(name);
   const out = [];
   let undo = null;
   if (stress) { const s = await stressOn(); undo = s.undo; if (s.ms >= 100) out.push({ route: "markdown", ms: Math.round(s.ms), scroll: false, overlaps: [], wide: [], top: [] }); }

@@ -18,7 +18,7 @@ export const STAGE_NAMES = ["Not started", "Start from zero", "Foundations", "Bu
 // ------------------------------------------------------------ small pieces
 export const badge = (text, tone = "", title = "") => html`<span class="badge ${tone}" ${title ? raw(`title="${esc(title)}"`) : ""}>${text}</span>`;
 export const statusBadge = (s) => badge(STATUS_TEXT[s] || s, STATUS_TONE[s] || "");
-export const bar = (value, tone = "") => html`<span class="bar" role="progressbar" aria-valuenow="${Math.round(value || 0)}" aria-valuemin="0" aria-valuemax="100"><span class="bar-fill ${tone}" data-w="${value ?? 0}"></span></span>`;
+export const bar = (value, tone = "", label = "Progress") => html`<span class="bar" role="progressbar" aria-label="${label}" aria-valuenow="${Math.round(value || 0)}" aria-valuemin="0" aria-valuemax="100"><span class="bar-fill ${tone}" data-w="${value ?? 0}"></span></span>`;
 export const scoreBox = (n) => html`<span class="score ${n >= 70 ? "hi" : n >= 50 ? "mid" : ""}" title="Match score out of 100">${n ?? "–"}</span>`;
 export const extLink = (url, text) => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 export function empty(title, text = "", action = "") {
@@ -51,7 +51,7 @@ export function select(id, options, value, label) {
 }
 // Segmented control: buttons where one is chosen. Each button has data-seg="<name>" data-v="<value>".
 export function segmented(name, options, value, label) {
-  return html`<div class="seg" role="radiogroup" aria-label="${label}">${options.map(([v, t]) => html`<button type="button" role="radio" aria-checked="${String(v) === String(value)}" class="${String(v) === String(value) ? "on" : ""}" data-seg="${name}" data-v="${v}">${t}</button>`)}</div>`;
+  return html`<div class="seg" role="radiogroup" aria-label="${label}">${options.map(([v, t]) => html`<button type="button" role="radio" aria-checked="${String(!!(String(v) === String(value)))}" class="${String(v) === String(value) ? "on" : ""}" data-seg="${name}" data-v="${v}">${t}</button>`)}</div>`;
 }
 export function payText(j) {
   if (!j.pay_label) return "not printed";
@@ -130,6 +130,18 @@ function showValue(value, type) {
   if (type === "lines") return (value || []).join("\n");
   return value ?? "";
 }
+// Autofill and the right phone keyboard for the fields that hold your details.
+const AUTOFILL = { "person.name": ["name"], "person.email": ["email", "email"], "person.phone": ["tel", "tel"], "person.city": ["address-level2"] };
+function fieldExtras(path, type) {
+  const [ac, forced] = AUTOFILL[path] || [];
+  const t = forced || type;
+  const bits = [];
+  if (ac) bits.push(`autocomplete="${ac}"`);
+  if (t === "url" || t === "email") bits.push('autocapitalize="off" spellcheck="false"');
+  if (t === "url") bits.push('inputmode="url"');
+  if (t === "number") bits.push('inputmode="decimal"');
+  return [t, bits.join(" ")];
+}
 export function input(label, path, value, { type = "text", dataType = "", help = "", placeholder = "", options = null, rows = 0, hint = "", attrs = "" } = {}) {
   const id = "f-" + path.replace(/[^\w]/g, "-");
   const helpText = help ? html`<div class="help">${help}</div>` : "";
@@ -138,7 +150,8 @@ export function input(label, path, value, { type = "text", dataType = "", help =
   let control;
   if (options) control = html`<select id="${id}" data-path="${path}">${options.map(([v, t]) => html`<option value="${v}" ${String(v) === String(value ?? "") ? raw("selected") : ""}>${t}</option>`)}</select>`;
   else if (rows) control = html`<textarea id="${id}" rows="${rows}" data-path="${path}" data-type="${dataType}" placeholder="${placeholder}">${showValue(value, dataType)}</textarea>`;
-  else control = html`<input id="${id}" type="${type}" data-path="${path}" data-type="${dataType || (type === "number" ? "number" : "")}" value="${showValue(value, dataType)}" placeholder="${placeholder}" ${type === "number" ? raw('step="any"') : ""} ${raw(attrs)}>`;
+  else { const [t, extra] = fieldExtras(path, type); type = t; attrs = `${extra} ${attrs}`; }
+  if (!options && !rows) control = html`<input id="${id}" type="${type}" data-path="${path}" data-type="${dataType || (type === "number" ? "number" : "")}" value="${showValue(value, dataType)}" placeholder="${placeholder}" ${type === "number" ? raw('step="any"') : ""} ${raw(attrs)}>`;
   return html`<label for="${id}">${label} ${tipEl}</label>${control}${helpText}`;
 }
 export function bindForm(data, after = null) {
@@ -206,6 +219,7 @@ export function openDrawer(content, { opener = null } = {}) {
   d.hidden = false;
   setHTML(d, html`<button class="ghost small close" data-dact="close" aria-label="Close">✕ Close</button>${content}`);
   d.scrollTop = 0;
+  d.setAttribute("aria-label", (d.querySelector("h1, h2, h3")?.textContent || "Details").trim().slice(0, 120));
   $("[data-dact=close]", d)?.focus();
 }
 export function closeDrawer(refocus = true) {

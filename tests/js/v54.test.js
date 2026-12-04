@@ -179,3 +179,22 @@ test("shq: quotes only when needed, and safely", () => {
   assert.equal(shq("it's"), `'it'"'"'s'`);
   assert.equal(shq("$(rm -rf ~)"), "'$(rm -rf ~)'");
 });
+
+// ---------------------------------------------------------------- colour contrast of every seed
+import { SEEDS, palette, luminance, contrast, accentLightness } from "../../web/js/ui/theme.js";
+const lumOf = (c) => { const m = c.match(/hsl\((\d+) ([\d.]+)% ([\d.]+)%\)/); return m ? luminance(+m[1], +m[2], +m[3]) : c === "#ffffff" ? 1 : null; };
+test("theme: accent text keeps 4.5:1 on white and on its tint, for every seed", () => {
+  for (const [seed, name] of SEEDS) {
+    const p = palette(seed, false), acc = lumOf(p["--accent"]), soft = lumOf(p["--accent-soft"]), on = lumOf(p["--on-accent-soft"]), bg = lumOf(p["--bg"]);
+    assert.ok(contrast(acc, 1) >= 5.4, `${name} accent on white`);
+    assert.ok(contrast(acc, soft) >= 4.5, `${name} accent on its tint ${contrast(acc, soft).toFixed(2)}`);
+    assert.ok(contrast(acc, bg) >= 4.5, `${name} accent on the page`);
+    assert.ok(contrast(on, soft) >= 7, `${name} text on its tint`);
+    assert.ok(contrast(1, acc) >= 4.5, `${name} white text on an accent button`);
+    const d = palette(seed, true);
+    assert.ok(contrast(lumOf(d["--accent"]), lumOf(d["--surface"])) >= 4.5, `${name} dark accent on surface`);
+    assert.ok(contrast(lumOf(d["--on-accent-soft"]), lumOf(d["--accent-soft"])) >= 7, `${name} dark text on its tint`);
+  }
+  assert.equal(accentLightness(243, 75), 42); // indigo needs no change
+  assert.ok(accentLightness(173, 85) < 42); // teal is made darker
+});

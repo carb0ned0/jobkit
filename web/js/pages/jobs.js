@@ -29,7 +29,7 @@ export async function viewJobs(openNumber) {
     ${pageHead("Jobs", `${d.last_run ? `Last search: ${d.last_run.when}. ` : ""}Jobs that match your search. Click one to see why it was picked and how well you fit.`, html`<button data-act="hidden">What was hidden</button><button data-act="add">${icon("plus")} Add a job</button><button class="primary" data-act="search">${icon("search")} Find new jobs</button>`)}
     <div class="preset-bar"><span class="ic" data-area="jobs">${icon("filter")}</span><label class="check"><input type="checkbox" id="job-preset" ${f.preset ? raw("checked") : ""}> Only my preset</label>${select("job-preset-pick", presets.list(prefs).map((p) => [p.id, p.name]), presets.activeId(prefs), "Preset")}<a class="small" href="#/learn/market?tab=explore">See all postings →</a></div>
     <div class="tabs" id="job-tabs"></div>
-    <div class="row mb"><input class="search" type="search" id="job-q" placeholder="Search title, company or place" value="${f.q}" aria-label="Search jobs">
+    <div class="row mb"><input class="search" type="search" enterkeyhint="search" id="job-q" placeholder="Search title, company or place" value="${f.q}" aria-label="Search jobs">
       ${select("job-role", [["", "All kinds of job"], ...d.roles.map((r) => [r.id, r.name]), ["other-eng", "Other engineering"]], f.role)}<button type="button" data-act="kinds" title="Choose or add the kinds of job you want">${icon("target")} Kinds of job</button>
       ${select("job-place", [["", "Any place"], ["india", "India"], ["remote", "Remote"], ["abroad", "Abroad"]], f.place)}
       ${select("job-sort", [["score", "Best match first"], ["new", "Newest first"], ["pay", "Highest pay first"]], f.sort, "Sort")}</div>
@@ -40,7 +40,7 @@ export async function viewJobs(openNumber) {
     const rows = d.jobs.filter((j) => inTab(j, f.tab) && (!f.preset || j.source === "manual" || presetMatch({ title: j.title, place: j.place_kind, years: j.years_min }, prefs)) && (!f.role || j.role === f.role) && (!f.place || j.place_kind === f.place) && (!q || `${j.title} ${j.company} ${j.location}`.toLowerCase().includes(q)));
     const sorts = { score: (a, b) => (b.score || 0) - (a.score || 0), new: (a, b) => b.number - a.number, pay: (a, b) => (b.pay_max_lpa || 0) - (a.pay_max_lpa || 0) };
     rows.sort(sorts[f.sort]);
-    setHTML($("#job-rows"), rows.length ? html`<div class="table-wrap"><table><thead><tr><th>#</th><th>Match</th><th>Job</th><th>Place</th><th>Experience</th><th>Pay</th><th>Posted</th><th>Status</th><th></th></tr></thead><tbody>
+    setHTML($("#job-rows"), rows.length ? html`<div class="table-wrap"><table><thead><tr><th>#</th><th>Match</th><th>Job</th><th>Place</th><th>Experience</th><th>Pay</th><th>Posted</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
       ${rows.slice(0, 400).map((j) => html`<tr class="click" data-act="open" data-n="${j.number}">
         <td class="num">#${j.number}</td><td>${scoreBox(j.score)}</td>
         <td><span class="title">${j.title}</span> ${j.stretch ? badge("stretch", "warn", "Asks for one year more than your limit") : ""} ${j.closed ? badge("closed") : ""} ${j.follow_up ? badge("follow up", "warn") : ""} ${j.visa ? badge("visa help", "info") : ""}
@@ -97,7 +97,7 @@ export async function openJob(n, refresh) {
     <label for="meta-note">Notes</label><textarea id="meta-note" data-metatext="note" rows="3">${m.note || ""}</textarea>
     <button class="small mt" data-dact="meta">Save notes</button>
     ${j.history?.length ? html`<h3>History</h3><ul class="bullets">${j.history.map((h) => html`<li>${h.date}: ${STATUS_TEXT[h.from] || h.from || "?"} → ${STATUS_TEXT[h.to] || h.to}${h.note ? ` (${h.note})` : ""}</li>`)}</ul>` : ""}
-    <h3>The posting</h3><div class="posting">${j.description || "No text was saved for this posting."}</div>`);
+    <h3>The posting</h3><div class="posting" tabindex="0" role="region" aria-label="The posting">${j.description || "No text was saved for this posting."}</div>`);
   const drawer = $("#drawer");
   const setStatus = async (status, note = "") => { await post(`/jobs/${n}/status`, { status, note }); toast(`Marked as ${STATUS_TEXT[status]}`); await refresh?.(); await openJob(n, refresh); };
   drawer.onclick = async (e) => {
@@ -121,7 +121,7 @@ export async function openJob(n, refresh) {
 export function addJobModal(prefill = {}) {
   openModal("Add a job", html`
     <p class="muted">Paste the link. Jobs on Greenhouse, Lever, Ashby, Workable and SmartRecruiters are read directly. For any other site, also paste the posting text${ai.ready() ? " and press “Read it with AI” to fill in the rest" : ", and fill in the company and the title"}.</p>
-    <label for="m-url">Link</label><input id="m-url" name="url" placeholder="https://…" value="${prefill.url || ""}">
+    <label for="m-url">Link</label><input id="m-url" name="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="https://…" value="${prefill.url || ""}">
     <label for="m-text">Posting text</label><textarea id="m-text" name="text" rows="8" placeholder="Copy the whole posting here">${prefill.text || ""}</textarea>
     ${ai.ready() ? html`<button type="button" class="small mt" id="m-ai">Read it with AI</button>` : ""}
     <div class="form-grid"><div><label for="m-co">Company</label><input id="m-co" name="company" value="${prefill.company || ""}"></div><div><label for="m-ti">Job title</label><input id="m-ti" name="title" value="${prefill.title || ""}"></div></div>
