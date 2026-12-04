@@ -34,7 +34,8 @@ export async function viewBuild(oneId = null) {
   const last = builder.lastChoice();
   const asked = (S.params?.get("skills") || "").split(",").map((x) => x.trim()).filter((x) => list.some((s) => s.id === x));
   const selected = new Set(many ? (asked.length ? asked : list.filter((s) => s.need === "required" && !builder.complete(course.get(s.id))).slice(0, 4).map((s) => s.id)) : [oneId]);
-  let opts = builder.normalizeOptions({ ...(last.opts || {}), redo: false, redoOutline: false });
+  // "Rebuild this course" on the course page opens this page with ?redo=outline
+  let opts = builder.normalizeOptions({ ...(last.opts || {}), redo: false, redoOutline: !many && !!course.get(oneId) && S.params?.get("redo") === "outline" });
   let parts = new Set(builder.normalizeParts(last.parts?.length ? last.parts : builder.PART_IDS));
   let preset = builder.presetOf([...parts]);
   const one = !many ? course.get(oneId) : null;

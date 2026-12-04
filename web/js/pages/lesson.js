@@ -2,7 +2,7 @@
 // explanation, key ideas, worked example, "your turn", common mistakes, a recall quiz, the summary, and
 // practice you run here. Resources, the sources it was built from, and what comes next are folded at the end.
 // "New quiz", "New set" and "Try a different one" ask the AI for different questions about the same goals.
-import { $, $$, $main, html, raw, api, put, setMain, setHTML, on, toast, withBusy, esc, listen, icon } from "../ui/dom.js";
+import { $, $$, $main, S, html, raw, api, put, setMain, setHTML, on, toast, withBusy, esc, listen, icon } from "../ui/dom.js";
 import { badge, bar, empty, notice, extLink, md } from "../ui/components.js";
 import { needAI, aiMode, confirmCost } from "../ui/ai-ui.js";
 import * as ai from "../ai/providers.js";
@@ -12,6 +12,7 @@ import * as practice from "../learn/practice.js";
 import * as memory from "../ai/memory.js";
 import * as review from "../learn/review.js";
 import * as make from "../learn/lesson-make.js";
+import * as builder from "../learn/builder.js";
 import { tutorModal } from "./course.js";
 import { flowStrip } from "./plan.js";
 
@@ -27,7 +28,16 @@ export async function viewLesson(skillId, lessonId) {
   const prev = all[idx - 1], next = all[idx + 1];
   const lang = course.practiceLang(skillId);
   const ui = c.units.indexOf(unit), locked = !course.unitState(c, ui).open;
-  const save = async () => { c = await course.save(skillId, c); };
+  // Save, unless the course was designed again (or removed) meanwhile: this lesson may not exist any more.
+  const save = async () => {
+    if (course.get(skillId) !== c) { setTimeout(() => { location.hash = `#/learn/course/${skillId}?tab=lessons`; }, 0); throw new Error("This course was changed meanwhile (designed again or removed), so that change was not saved."); }
+    c = await course.save(skillId, c);
+  };
+  const token = (S.lessonPage = (S.lessonPage || 0) + 1);
+  const here = () => S.lessonPage === token && location.hash.split("?")[0] === `#/learn/course/${skillId}/${lessonId}`;
+  // the course builder is writing this lesson right now
+  const builderWriting = () => !!builder.current()?.queue.some((q) => q.id === skillId && q.state === "running" && q.items.some((x) => x.key === `lesson:${lessonId}` && x.state === "running"));
+  let shown = null, shownEx = null; // the lesson text and practice the page shows
   let moreTab = "resources";
 
   const sec = (ic, title, body, extra = "") => html`<section class="lesson-sec"><h2><span class="ic" data-area="learn">${icon(ic)}</span> ${title}</h2>${body}${extra}</section>`;
@@ -52,6 +62,7 @@ export async function viewLesson(skillId, lessonId) {
       <div class="row mt"><button class="small primary" data-act="grade" data-id="${e.id}">Check my answer</button>${swap}</div>${r.feedback ? html`<div class="why">${r.feedback}</div>` : ""}</div>`;
   };
   const draw = () => {
+    shown = lesson.content; shownEx = lesson.exercises;
     const ct = lesson.content, ex = lesson.exercises || [], ps = course.practiceScore(lesson);
     const quizScore = ct?.quiz?.length ? ct.quiz.filter((_, i) => lesson.quiz_results?.[i]?.ok).length : 0;
     setMain(html`${flowStrip("courses", s.name)}<div class="lesson">
@@ -71,7 +82,7 @@ export async function viewLesson(skillId, lessonId) {
           ${ct.summary ? sec("file", "Summary", html`<div class="prose">${md(ct.summary)}</div>`) : ""}
           ${ct.check_yourself?.length ? sec("check", "Check yourself", html`<p class="faint small">Tick what you can do now without notes. Anything left unticked: read that part again or ask the tutor.</p><ul class="selfcheck">${ct.check_yourself.map((k, i) => html`<li><label class="check"><input type="checkbox" data-act="selfcheck" data-i="${i}" ${lesson.selfcheck?.[i] ? raw("checked") : ""}> <span>${k}</span></label></li>`)}</ul>`) : ""}
           ${ct.real_task ? sec("layers", "Real-world task", html`<div class="prose">${md(ct.real_task)}</div><p class="faint small">Do it on your own computer. A finished task is good proof for your resume later (only if it is really yours).</p>`) : ""}`
-        : sec("book", "Lesson", aiMode() === "ok" ? html`<span class="skel"></span><span class="skel"></span><span class="skel"></span><p class="faint small" id="writing">Reading the resources and writing this lesson. Watch it in Activity.</p>`
+        : sec("book", "Lesson", aiMode() === "ok" || builderWriting() ? html`<span class="skel"></span><span class="skel"></span><span class="skel"></span><p class="faint small" id="writing">${builderWriting() ? "The course builder is writing this lesson now. It appears here when it is ready." : "Reading the resources and writing this lesson. Watch it in Activity."}</p>`
           : html`<p>Read or watch the resources at the end, then practise below.</p>${ai.ready() ? html`<button class="primary" data-act="write">Write this lesson from its resources</button>` : html`<p class="faint small">Connect an AI on the <a href="#/ai">AI page</a> to get a written lesson, a worked example and practice here.</p>`}`)}
       ${sec("target", `Practice${ps.total ? ` · ${ps.passed} of ${ps.total} done` : ""}`, html`${ps.total ? html`<div class="mb">${bar((100 * ps.passed) / ps.total, "good")}</div>${ex.map((e, i) => exCard(e, i + 1))}` : empty("No practice yet", ai.ready() ? "Make a set: each exercise is checked by running its own solution first." : "Connect an AI to make exercises.")}
         ${ai.ready() ? html`<div class="row mt"><button class="${ps.total ? "small" : "primary"}" data-act="gen" data-n="8">${ps.total ? html`${icon("refresh")} New set of 8` : "Make 8 exercises"}</button><button class="small" data-act="gen" data-n="20">20 exercises</button><span class="faint small">${lang === "python" ? "Python runs right here in your browser." : lang === "sql" ? "SQL runs here through Python's sqlite3." : "Answers are checked by the AI."}${ps.total ? " A new set asks different questions, with more on what you got wrong." : ""}</span></div>` : ""}`)}
@@ -101,8 +112,20 @@ export async function viewLesson(skillId, lessonId) {
     return `<div class="run-out">${lines.join("\n") || "(no output)"}\n\n${sum.ok ? '<span class="pass">All checks passed. Well done!</span>' : esc(sum.text)}</div>`;
   };
   const missedTasks = () => (lesson.exercises || []).filter((e) => lesson.results?.[e.id]?.tried && !lesson.results?.[e.id]?.ok).map((e) => e.task);
+  const writeNow = () => { if (aiMode() === "ok") writeLesson().catch((e) => { toast(e.message, "bad"); const w = $("#writing"); if (w) w.textContent = `Could not write the lesson: ${e.message}`; }); else draw(); };
   draw();
-  if (!lesson.content && aiMode() === "ok") writeLesson().catch((e) => { toast(e.message, "bad"); const w = $("#writing"); if (w) w.textContent = `Could not write the lesson: ${e.message}`; });
+  let waiting = builderWriting(); // the builder writes it: wait for that instead of writing it twice
+  if (!lesson.content && !waiting && aiMode() === "ok") writeNow();
+  // While the course builder works on this course: show this lesson's text and practice as soon as it writes them.
+  if (builder.isBuilding(skillId)) {
+    const off = builder.subscribe(() => {
+      if (!here()) return off();
+      const rewrote = !!shown && lesson.content !== shown;
+      if (lesson.content !== shown || lesson.exercises !== shownEx) { draw(); if (rewrote) toast("The course builder just wrote a new version of this lesson."); }
+      if (waiting && !builderWriting()) { waiting = false; if (!lesson.content) writeNow(); } // its try failed or stopped: write it here
+      if (!builder.isBuilding(skillId)) off();
+    });
+  }
   listen("keydown", (e) => {
     if (e.target.matches?.(".editor") && e.key === "Tab") { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText("    ", a, t.selectionEnd, "end"); }
     if (e.target.matches?.(".editor") && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $(`[data-act=run][data-id="${e.target.dataset.code}"]`)?.click(); }

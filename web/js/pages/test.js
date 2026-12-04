@@ -8,6 +8,8 @@ import * as skilltest from "../learn/skilltest.js";
 import * as course from "../learn/course.js";
 import * as review from "../learn/review.js";
 import * as practice from "../learn/practice.js";
+import * as make from "../learn/lesson-make.js";
+import * as builder from "../learn/builder.js";
 import { CATALOG } from "../core/market.js";
 
 const running = {}; // skill -> {questions, results, answers}
@@ -17,11 +19,20 @@ export async function viewTest(id) {
   const s = { ...d.skill, id }, lang = course.practiceLang(id);
   const hist = state.learning().tests?.[id] || [];
   const t = running[id];
+  const stored = () => course.get(id)?.placement?.questions || [];
+  // A new set of questions; with a course it is saved there, so the next test starts at once (and offline).
+  const freshSet = async () => {
+    const c = course.get(id), o = builder.optionsFor(c);
+    const qs = await make.keepPassing(await skilltest.make(s, lang, { code: o.code, style: builder.styleOf(o) }));
+    if (c && qs.length >= 4) { c.placement = { questions: qs, at: new Date().toISOString() }; await course.save(id, c); }
+    return qs;
+  };
+  const begin = (questions) => { running[id] = { questions: questions.map((q) => ({ ...q })), results: {}, answers: {} }; draw(); window.scrollTo(0, 0); };
   const draw = () => {
     const cur = running[id];
     if (!cur) {
       setMain(html`${pageHead(`Skill test: ${s.name}`, "About 10 questions, from easy to hard. Your level becomes the highest stage where you get at least 7 in 10 right.", "", ["#/learn/skill/" + id, s.name])}
-        <div class="grid-2"><section class="card accent"><h2>${icon("test")} Find your level</h2><p class="muted mt">${lang === "text" ? "Multiple-choice and short questions, checked by the AI." : "Multiple-choice questions and a few code questions that run right here."} It takes about 15 minutes.</p><button class="primary" data-act="start">Start the test</button></section>
+        <div class="grid-2"><section class="card accent"><h2>${icon("test")} Find your level</h2><p class="muted mt">${lang === "text" ? "Multiple-choice and short questions, checked by the AI." : "Multiple-choice questions and a few code questions that run right here."} It takes about 15 minutes.${stored().length ? ` ${stored().length} questions are saved with your course: the test starts at once.` : ""}</p><div class="row"><button class="primary" data-act="${stored().length ? "startsaved" : "start"}">Start the test</button>${stored().length ? html`<button class="ghost small" data-act="newset">New questions</button>` : ""}</div></section>
         ${card("Your results", hist.length ? html`<ul class="list">${hist.map((h) => html`<li class="spread"><span>${pips(h.level, 5)} ${STAGE_NAMES[h.level]}</span><span class="faint small">${h.score}% · ${when(h.at)}</span></li>`)}</ul>` : empty("No test yet", "Your level now comes from your master CV."))}</div>`);
       return;
     }
@@ -36,8 +47,22 @@ export async function viewTest(id) {
   };
   draw();
   listen("keydown", (e) => { if (e.target.matches?.(".editor") && e.key === "Tab") { e.preventDefault(); e.target.setRangeText("    ", e.target.selectionStart, e.target.selectionEnd, "end"); } });
-  on({
-    start: async (el) => { if (!needAI()) return; const questions = await withBusy(el, () => skilltest.make(s, lang), "Writing the test…"); if (!questions.length) return toast("No questions came back. Try again.", "bad"); running[id] = { questions, results: {}, answers: {} }; draw(); },
+  const handlers = {
+    startsaved: (el) => handlers.start(el), // a saved set needs no AI for choice and code questions
+    start: async (el) => {
+      const saved = stored();
+      if (saved.length) { if (saved.some((q) => q.kind === "short") && !needAI()) return; return begin(saved); } // choice and code questions are checked here, without AI
+      if (!needAI()) return;
+      const questions = await withBusy(el, freshSet, "Writing the test…");
+      if (!questions.length) return toast("No questions came back. Try again.", "bad");
+      begin(questions);
+    },
+    newset: async (el) => {
+      if (!needAI()) return;
+      const questions = await withBusy(el, freshSet, "Writing new questions…");
+      if (!questions.length) return toast("No questions came back. Try again.", "bad");
+      begin(questions);
+    },
     check: async (el) => {
       const cur = running[id], q = cur.questions.find((x) => x.id === el.dataset.q);
       const a = q.kind === "choice" ? $(`[name="${q.id}"]:checked`)?.value : q.kind === "code" ? $(`[data-code="${q.id}"]`).value : $(`[data-short="${q.id}"]`).value;
@@ -49,7 +74,8 @@ export async function viewTest(id) {
     skip: (el) => { running[id].results[el.dataset.q] = { ok: false, feedback: "Skipped." }; draw(); },
     finish: async () => { const cur = running[id]; const r = await skilltest.saveResult(id, cur.questions, cur.results); delete running[id]; toast(`Your level: ${STAGE_NAMES[r.level]} (${r.score}% right).`); viewTest(id); },
     quit: () => { if (confirm("Stop this test? Your answers are not saved.")) { delete running[id]; draw(); } },
-  });
+  };
+  on(handlers);
 }
 
 export async function viewReview() {

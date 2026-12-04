@@ -982,3 +982,18 @@ label.part.locked { cursor: default; }
 .bq-now li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .bq-units .list > li { padding: 6px 0; }
 .build-run { scroll-margin-top: calc(var(--top-h, 56px) + 12px); }
+/* course page: project guides, glossary, interview questions */
+details.guide { margin-top: var(--s-3); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--surface-2); }
+details.guide > summary { min-height: 32px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.guide-steps { margin: var(--s-3) 0; padding-left: 1.4em; display: grid; gap: var(--s-3); }
+.guide-steps li > strong { display: block; margin-bottom: 4px; }
+.guide-steps .prose { font-size: var(--t-sm); }
+.glossary { margin: 0; display: grid; gap: 10px; }
+.glossary > div { min-width: 0; }
+.glossary dt { font-weight: 650; }
+.glossary dd { margin: 2px 0 0; color: var(--ink-2); }
+@container (min-width: 620px) { .glossary { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); } }
+.iv-list { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s-4); }
+.iv-list > li > p { margin: 0 0 6px; }
+.iv-list details > summary { min-height: 32px; display: flex; align-items: center; }
+.iv-list details .prose { margin-top: 8px; font-size: var(--t-sm); }

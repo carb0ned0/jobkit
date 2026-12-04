@@ -27,7 +27,7 @@ export async function viewSkills() {
       <div class="row">${pips(s.level, s.max)} <span class="faint small">${STAGE_NAMES[s.level] || ""}</span></div>
       ${p ? html`<div>${bar(p.pct, "good")}<span class="faint small">Course: ${p.done} of ${p.total} lessons</span></div>` : html`<span class="faint small">${s.demand ? `In ${pct(s.demand)} of your target postings` : s.why?.slice(0, 70) || ""}</span>`}</a>`;
   };
-  setMain(html`${pageHead("Courses", "Every skill as a course from zero to job-ready. Start with the ones your target jobs need.", html`<a class="btn" href="#/learn/plan">Change targets</a>`)}
+  setMain(html`${pageHead("Courses", "Every skill as a course from zero to job-ready. Start with the ones your target jobs need.", html`<a class="btn primary" href="#/learn/build">${icon("layers")} Build several courses</a><a class="btn" href="#/learn/plan">Change targets</a>`)}
     ${needed.length ? card("For your target jobs", html`<div class="course-grid stagger">${needed.map(tile)}</div>`) : ""}
     ${areas.map((a) => card(a, html`<div class="course-grid">${d.skills.filter((s) => s.area === a && !s.need).map(tile)}</div>`))}`);
 }

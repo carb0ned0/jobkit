@@ -7,6 +7,7 @@ import { NEED_TONE, NEED_TEXT, badge, empty, ring, card, pageHead, notice, segme
 import { needAI } from "../ui/ai-ui.js";
 import * as planner from "../learn/planner.js";
 import * as course from "../learn/course.js";
+import * as builder from "../learn/builder.js";
 import * as features from "../ai/features.js";
 import { normalizeUser } from "../core/learn.js";
 
@@ -46,12 +47,13 @@ export async function viewPlan() {
   // the same plan grouped by skill: level, target, course progress, the next step
   const bySkill = () => {
     const skills = [...new Map(d.steps.map((s) => [s.skill, s])).values()];
+    const toBuild = skills.map((x) => x.skill).filter((id) => !builder.complete(course.get(id))).slice(0, 6);
     return card(iconTitle("layers", "By skill", "learn"), skills.length ? html`<ul class="list">${skills.map((s) => {
       const lv = u.levels?.[s.skill] || 0, target = Math.max(...d.steps.filter((x) => x.skill === s.skill).map((x) => x.stage + 1)), c = course.get(s.skill), pr = c ? course.progress(c) : null, nx = c ? course.next(c) : null;
       return html`<li><div class="spread"><div><strong>${s.name}</strong> ${badge(NEED_TEXT[s.need] || s.need, NEED_TONE[s.need] || "")}<div class="faint small">level ${lv} → ${target}${s.roles?.length ? ` · for ${s.roles.join(", ")}` : ""}</div>
           ${pr ? html`<div class="mt-xs">${bar(pr.pct, "good")}<span class="faint small">${pr.done} of ${pr.total} lessons</span></div>` : ""}</div>
-        <div class="row">${nx ? html`<a class="btn small primary" href="#/learn/course/${s.skill}/${nx.lesson.id}">Next lesson</a>` : c ? html`<a class="btn small" href="#/learn/course/${s.skill}?tab=tests">Tests</a>` : html`<a class="btn small primary" href="#/learn/course/${s.skill}?tab=lessons">Build the course</a>`}<a class="btn small ghost" href="#/learn/course/${s.skill}?tab=overview">Skill page</a></div></div></li>`;
-    })}</ul>` : empty("No skills to learn", "Your targets are met. Pick a harder target."));
+        <div class="row">${nx ? html`<a class="btn small primary" href="#/learn/course/${s.skill}/${nx.lesson.id}">Next lesson</a>` : c ? html`<a class="btn small" href="#/learn/course/${s.skill}?tab=tests">Tests</a>` : html`<a class="btn small primary" href="#/learn/build/${s.skill}">Build the course</a>`}<a class="btn small ghost" href="#/learn/course/${s.skill}?tab=overview">Skill page</a></div></div></li>`;
+    })}</ul>` : empty("No skills to learn", "Your targets are met. Pick a harder target."), toBuild.length > 1 ? html`<a class="btn small" href="#/learn/build?skills=${toBuild.join(",")}">${icon("layers")} Build several courses</a>` : "");
   };
   const timeline = () => (p.weeks.length && p.items.length ? html`<div class="weeks">${p.weeks.slice(0, S.planWeeks || 12).map((w, i) => html`<section class="wk ${i === 0 ? "now" : ""}" data-area="learn">
       <div class="wk-h"><strong>${i === 0 ? "This week" : `Week ${w.n}`}</strong><span class="faint small">${shortDate(w.start)} · ${Math.round((w.items.reduce((a, x) => a + x.minutes, 0) / 60) * 10) / 10} h</span></div>

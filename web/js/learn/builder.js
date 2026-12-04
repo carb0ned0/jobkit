@@ -134,6 +134,9 @@ export function stageRange(data, o) {
 const targetsText = () => (normalizeUser(state.get("learning")).targets || []).map((t) => (CATALOG.roles || []).find((r) => r.id === t)?.name).filter(Boolean).join(", ");
 // The style every prompt of a build gets (language, difficulty, examples, depth, quiz size).
 export const styleOf = (o) => ({ language: o.language, difficulty: o.difficulty, examples: o.examples || targetsText(), depth: o.depth, quiz: o.quiz });
+// The options for writing one part from a course's own page: that course's last build, else your last choices
+// in the builder. The language is the course's own (older courses: English).
+export const optionsFor = (c) => normalizeOptions({ ...(lastChoice().opts || {}), ...(c?.build?.opts || {}), language: c?.settings?.language || c?.build?.opts?.language || "English", redo: false, redoOutline: false });
 
 // ------------------------------------------------------------ what exists, what is missing
 const hasLesson = (l) => !!String(l?.content?.explain || "").trim();
@@ -426,11 +429,15 @@ async function buildCourse(job, q, want, o, g, resume) {
         const c0 = course.get(id);
         if (c0 !== ref) throw errorOf("The course was removed or designed again while it was being built.", "gone");
         const unit = it.unit ? c0.units.find((u) => u.id === it.unit) : null, lesson = it.lesson ? unit?.lessons.find((l) => l.id === it.lesson) : null;
-        const r = await g[it.kind]({ ...ctx, c: c0, unit, lesson });
-        if (task.stopped) throw errorOf("Stopped.", "stopped");
-        if (!ENOUGH[it.kind](r)) throw errorOf(EMPTY[it.kind], "empty");
-        if (course.get(id) !== ref) throw errorOf("The course was removed or designed again while it was being built.", "gone");
-        apply(ref, it, r);
+        // written meanwhile (you opened the lesson, or pressed its own button): keep that one, do not write it twice
+        const meanwhile = () => !o.redo && HAVE[it.kind]?.(ref, unit, lesson);
+        if (!meanwhile()) {
+          const r = await g[it.kind]({ ...ctx, c: c0, unit, lesson });
+          if (task.stopped) throw errorOf("Stopped.", "stopped");
+          if (!ENOUGH[it.kind](r)) throw errorOf(EMPTY[it.kind], "empty");
+          if (course.get(id) !== ref) throw errorOf("The course was removed or designed again while it was being built.", "gone");
+          if (!meanwhile()) apply(ref, it, r);
+        }
         done.add(it.key);
         ref.build = { ...build, done: [...done], failed: [...q.failed] };
         await course.save(id, ref);

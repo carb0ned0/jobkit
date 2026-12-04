@@ -79,7 +79,7 @@ async function once({ area = "", title = "AI task", prompt, system = "", json = 
   if (pairs.length) {
     const before = full + sys;
     full = privacy.redact(full, pairs); sys = privacy.redact(sys, pairs);
-    if (full + sys !== before) { sys = [sys, PRIVACY_RULE].filter(Boolean).join("\n\n"); t.step("Your contact details were replaced by placeholders before sending"); }
+    if (full + sys !== before) { sys = [sys, PRIVACY_RULE].filter(Boolean).join("\n\n"); if (!quiet || !t.redacted) t.step("Your contact details were replaced by placeholders before sending"); t.redacted = true; } // once per task in a build
   }
   if (!paste) say(search && ai.canSearch(use) ? "Searching the web and writing the answer" : "Writing the answer");
   let text;

@@ -106,6 +106,10 @@ export function highlight(selector) {
 }
 
 // Listeners on the main area that belong to one page. The router removes them when the page changes.
+// key (optional): a page that redraws itself registers that listener again under the same key; the old one goes.
 const pageListeners = [];
-export function listen(type, fn, root = $main) { root.addEventListener(type, fn); pageListeners.push([root, type, fn]); }
+export function listen(type, fn, root = $main, key = null) {
+  if (key) for (let i = pageListeners.length - 1; i >= 0; i--) if (pageListeners[i][3] === key) { const [r, t, f] = pageListeners[i]; r.removeEventListener(t, f); pageListeners.splice(i, 1); }
+  root.addEventListener(type, fn); pageListeners.push([root, type, fn, key]);
+}
 export function clearListeners() { while (pageListeners.length) { const [root, type, fn] = pageListeners.pop(); root.removeEventListener(type, fn); } }
