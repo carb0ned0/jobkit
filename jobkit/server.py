@@ -43,7 +43,7 @@ WEB_APP_CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https:/
 WEB_TYPES = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
              ".yaml": "text/plain; charset=utf-8"}
 TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
-         ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8"}
+         ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8"}
 
 LOGIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobKit sign in</title><link rel="stylesheet" href="/static/app.css"></head><body class="login-page"><main class="login-box">

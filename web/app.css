@@ -1122,3 +1122,13 @@ body::after { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-
   .palette-box > .sheet-handle { margin: 0; }
   .palette-field { padding: 4px 8px 10px 16px; }
 }
+
+/* install the app (v5.4) */
+.install-steps { margin: var(--s-2) 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.install-card { display: flex; align-items: center; gap: var(--s-3); flex-wrap: nowrap; padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); }
+.install-card .ic img { display: block; border-radius: 12px; }
+.install-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.installed .install-btn, .installed .install-card { display: none !important; }
+/* a dialog's title row: a long title wraps, the ✕ stays at the top right */
+.modal-box > form > .spread:first-child, .modal-box > .spread:first-child, .modal-box > .sheet-handle + .spread, .modal-box > form:first-of-type > .spread:first-child { flex-wrap: nowrap; align-items: flex-start; }
+.modal-box .spread:first-child > h2, .modal-box .sheet-handle + .spread > h2 { min-width: 0; flex: 1; }

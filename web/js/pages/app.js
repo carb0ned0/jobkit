@@ -9,11 +9,20 @@ import { setupList } from "./home.js";
 import { checkForUpdate, showWhatsNew, installUpdate } from "../app.js";
 import * as updates from "../updates.js";
 import * as theme from "../ui/theme.js";
+import * as install from "../install.js";
 import { segmented, iconTitle } from "../ui/components.js";
 
 const STATUS = { ok: ["✓", "good", "Works"], warn: ["!", "warn", "Needs a fix"], bad: ["✗", "bad", "Not working"], info: ["i", "", "Note"], wait: ["…", "", "Running"] };
 let results = new Map();
 
+// Install as an app: the browser's own sheet where there is one, else the steps for this browser.
+function installCard() {
+  const how = install.howHere();
+  if (how.kind === "installed") return card(iconTitle("check", "Installed app", "you"), html`<p class="faint">You are using JobKit as an installed app. It opens from its icon and works offline.</p>`);
+  return card(iconTitle("plus", "Install the app", "you"), html`<p class="faint">JobKit installs from the browser on Android, iPhone, iPad, Windows, macOS, Linux and ChromeOS: full screen, its own icon, works offline, no store and no account. Your data stays on this device.</p>
+    ${how.kind === "prompt" ? "" : html`<ol class="install-steps">${how.steps.map((x) => html`<li>${x}</li>`)}</ol>`}
+    <div class="row mt">${raw(install.button("primary"))}</div>`);
+}
 function appearanceCard() {
   const u = theme.ui();
   const starts = [["#/", "Home"], ["#/workflow", "Workflow"], ["#/jobs", "Jobs"], ["#/learn", "Learning"], ["#/learn/market", "Job market"]];
@@ -56,6 +65,7 @@ export async function viewApp() {
       ${results.size ? html`<div class="kpis stagger">${kpi("Works", c.ok, "tests passed", "#/app")}${kpi("Needs a fix", c.warn + c.bad, c.bad ? `${c.bad} not working` : "small things", "#/app")}${kpi("Notes", c.info, "for your information", "#/app")}</div>` : ""}
       ${selftest.GROUPS.map((g) => card(g.name, html`<div class="table-wrap"><table><tbody>${all.filter((t) => t.group === g.id).map(row)}</tbody></table></div>
         ${g.id === "you" ? html`<div class="row mt"><button class="small" data-act="ai">Test the AI now</button><button class="small" data-act="print">Test Save as PDF</button></div>` : ""}`))}
+      ${installCard()}
       ${appearanceCard()}
       <div class="grid-2">
         ${card("Setup steps", setupList())}

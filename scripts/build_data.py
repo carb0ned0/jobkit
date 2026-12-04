@@ -69,7 +69,7 @@ def build_words():
 def build_file_list():
     """Every app file, so "Update now" can make the browser fetch fresh copies of all of them."""
     web = ROOT / "web"
-    keep = lambda p: p.suffix in (".js", ".mjs", ".css", ".html", ".svg") or (p.suffix in (".json", ".txt", ".yaml") and p.parent.name == "data") or p.name == "manifest.json"  # noqa: E731
+    keep = lambda p: p.suffix in (".js", ".mjs", ".css", ".html", ".svg") or (p.suffix in (".json", ".txt", ".yaml") and p.parent.name == "data") or p.name == "manifest.json" or (p.parent.name == "icons" and p.suffix in (".png", ".jpg"))  # noqa: E731
     files = sorted(p.relative_to(web).as_posix() for p in web.rglob("*") if p.is_file() and keep(p))
     write("files.json", {"files": files})
 
