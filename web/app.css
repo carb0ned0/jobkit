@@ -1064,3 +1064,34 @@ body::after { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-
 @media (min-width: 1024px) { .banner.daily [data-d].narrow-only { display: none; } }
 @media (max-width: 899px) { .demo-banner { flex-wrap: nowrap; gap: 8px; padding: 6px 12px; } .demo-banner .demo-long { display: none; } .demo-banner strong { margin-right: auto; } }
 @media (display-mode: standalone) { body { overscroll-behavior-y: none; } .install-only-browser { display: none !important; } }
+
+/* sheets (v5.4): on phones every dialog and the side panel slide up from the bottom; pull down or press ✕ to close */
+.sheet-handle { display: none; }
+.more-modal { display: grid; }
+.more-box h3 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); margin: var(--s-4) 0 var(--s-2); font-weight: 650; }
+.more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+.more-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 16px; color: var(--ink-2); font-size: var(--t-xs); font-weight: 600; text-align: center; line-height: 1.25; min-height: 76px; }
+.more-tile:hover { text-decoration: none; background: var(--surface-2); }
+.more-tile:active { background: var(--surface-3); transform: scale(.97); }
+.more-tile .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--area-soft, var(--surface-2)); color: var(--area, var(--ink-2)); }
+.more-tile .ic svg { width: 22px; height: 22px; }
+.more-tile.on { color: var(--ink); }
+.more-tile.on .ic { background: var(--area, var(--accent)); color: var(--surface); }
+.more-extra:not(:empty) { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); display: grid; gap: var(--s-2); }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@media (max-width: 599px) {
+  .modal { place-items: end stretch; padding: calc(env(safe-area-inset-top) + 24px) 0 0; overflow: hidden; }
+  .modal-box, .modal-box.wide, .connect-modal .modal-box { width: 100%; max-width: none; max-height: calc(100dvh - env(safe-area-inset-top) - 24px); border-radius: 24px 24px 0 0; border-bottom: 0; padding: 0 max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); animation: sheet-up 280ms var(--ease-out); transition: transform 220ms var(--ease-out); will-change: transform; }
+  .sheet-handle { display: block; position: sticky; top: 0; z-index: 2; height: 22px; margin: 0 -16px; background: var(--surface); cursor: grab; touch-action: none; }
+  .sheet-handle::after { content: ""; position: absolute; left: 50%; top: 8px; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--line-2); }
+  .modal-box .modal-actions { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 2; margin: var(--s-4) -16px calc(-16px - env(safe-area-inset-bottom)); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); flex-wrap: nowrap; }
+  .modal-box .modal-actions > button { flex: 1 1 0; min-height: 46px; }
+  .modal-box .modal-actions > button.primary { order: 2; }
+  .drawer, .drawer.act-drawer { top: calc(env(safe-area-inset-top) + 24px); left: 0; right: 0; bottom: 0; width: 100%; border-left: 0; border-radius: 24px 24px 0 0; padding: 0 max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); animation: sheet-up 280ms var(--ease-out); transition: transform 220ms var(--ease-out); z-index: 55; }
+  .drawer.out { animation: sheet-down 200ms var(--ease) forwards; }
+  .drawer .close { top: 22px; margin-top: 4px; }
+  .more-box { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 600px) { .more-modal { display: none; } }

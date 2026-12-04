@@ -221,7 +221,7 @@ export function openModal(title, body, onSubmit, submitText = "Save", { wide = f
   lastFocus = document.activeElement;
   const m = $("#modal");
   m.hidden = false;
-  setHTML(m, html`<div class="modal-box ${wide ? "wide" : ""}" role="dialog" aria-modal="true" aria-label="${title}"><form id="modal-form"><div class="spread mb"><h2>${title}</h2><button type="button" class="ghost icon" data-mact="close" aria-label="Close">✕</button></div>${body}<div class="row mt">${submitText ? html`<button class="primary" type="submit">${submitText}</button>` : ""}${cancel ? html`<button type="button" data-mact="close">${cancel}</button>` : ""}</div></form></div>`);
+  setHTML(m, html`<div class="modal-box ${wide ? "wide" : ""}" role="dialog" aria-modal="true" aria-label="${title}"><form id="modal-form"><div class="spread mb"><h2>${title}</h2><button type="button" class="ghost icon" data-mact="close" aria-label="Close">✕</button></div>${body}<div class="row mt modal-actions">${submitText ? html`<button class="primary" type="submit">${submitText}</button>` : ""}${cancel ? html`<button type="button" data-mact="close">${cancel}</button>` : ""}</div></form></div>`);
   m.onclick = (e) => { if (e.target === m || e.target.closest("[data-mact=close]")) closeModal(); };
   $("#modal-form").onsubmit = async (e) => {
     e.preventDefault();

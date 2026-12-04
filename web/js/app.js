@@ -15,7 +15,8 @@ import { setExampleName } from "./profile-check.js";
 import { setProxy } from "./core/sources.js";
 import { applyCustomRoles } from "./custom-roles.js";
 import { markMenu } from "./journey.js";
-import { setupNav, markMore } from "./ui/nav.js";
+import { setupNav, markMore, openMore } from "./ui/nav.js";
+import * as sheet from "./ui/sheet.js";
 import * as shell from "./ui/shell.js";
 import * as daily from "./daily.js";
 
@@ -106,7 +107,8 @@ document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if
 window.addEventListener("scroll", () => $("#topbar").classList.toggle("scrolled", window.scrollY > 4), { passive: true });
 const toggleMenu = () => { const open = $(".side").classList.toggle("open"); $("#menu").setAttribute("aria-expanded", String(open)); };
 $("#menu").addEventListener("click", toggleMenu);
-$("#more").addEventListener("click", toggleMenu);
+$("#more").addEventListener("click", (e) => { e.stopPropagation(); openMore(); });
+sheet.setup();
 $("#rail").addEventListener("click", () => theme.save({ rail: !theme.ui().rail }));
 setupNav();
 shell.setup();

@@ -61,3 +61,30 @@ export function markMore() {
   const more = document.getElementById("rail-more"), on = document.querySelector("#nav a.on");
   if (more) more.classList.toggle("on", !!on && !on.dataset.rail);
 }
+
+// Phones: "More" in the bottom bar opens a sheet with every page as a tile, grouped as in the menu.
+export function openMore() {
+  const old = document.getElementById("more-sheet");
+  if (old) return closeMore();
+  const nav = document.getElementById("nav"), btn = document.getElementById("more");
+  const opener = document.activeElement;
+  const wrap = document.createElement("div");
+  wrap.className = "modal more-modal"; wrap.id = "more-sheet";
+  const tiles = groups(nav).map((g) => `<section class="more-group">${g.title ? `<h3>${g.title}</h3>` : ""}<div class="more-grid">${g.links.map((l) => `<a href="${l.href}" class="more-tile${l.on ? " on" : ""}" data-area="${l.area}"${l.on ? ' aria-current="page"' : ""}><span class="ic"><svg aria-hidden="true"><use href="${l.icon}"/></svg></span><span class="lbl">${l.label}</span></a>`).join("")}</div></section>`).join("");
+  wrap.innerHTML = `<div class="modal-box more-box" role="dialog" aria-modal="true" aria-labelledby="more-title"><div class="spread mb"><h2 id="more-title">All pages</h2><button type="button" class="ghost icon" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>${tiles}<div class="more-extra" id="more-extra"></div></div>`;
+  document.body.append(wrap);
+  btn?.setAttribute("aria-expanded", "true");
+  const done = () => closeMore(opener);
+  wrap.addEventListener("click", (e) => { if (e.target === wrap || e.target.closest("[data-close], a[href]")) done(); });
+  wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); done(); } });
+  window.addEventListener("hashchange", () => closeMore(), { once: true });
+  document.dispatchEvent(new CustomEvent("more-open", { detail: wrap.querySelector("#more-extra") }));
+  (wrap.querySelector(".more-tile.on") || wrap.querySelector("[data-close]"))?.focus();
+}
+export function closeMore(refocus = null) {
+  const s = document.getElementById("more-sheet");
+  if (!s) return;
+  s.remove();
+  document.getElementById("more")?.setAttribute("aria-expanded", "false");
+  refocus?.focus?.();
+}
