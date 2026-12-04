@@ -151,7 +151,7 @@ function taskEl(t) {
       <span class="act-title"><strong>${t.title}</strong><span class="act-sub faint small"></span></span>
       <span class="act-time faint small"></span></button>
     <div class="act-model" hidden></div>
-    <div class="act-more"><ul class="act-steps"></ul><p class="small res" hidden></p><div class="use faint small" hidden></div>
+    <div class="act-more"><p class="faint small act-hidden" hidden></p><ul class="act-steps"></ul><p class="small res" hidden></p><div class="use faint small" hidden></div>
       <div class="row act-actions"><button class="small danger-ghost stop" data-stop="${t.id}" hidden>Stop</button></div></div>`);
   return el;
 }
@@ -168,7 +168,10 @@ function patchTask(el, t) {
   const mt = modelText(t), mEl = el.querySelector(".act-model");
   if (mt && mEl.dataset.v !== mt) { mEl.dataset.v = mt; mEl.innerHTML = `<svg aria-hidden="true"><use href="#i-spark"/></svg><span>${esc(mt)}</span>`; }
   mEl.hidden = !mt;
-  const ul = el.querySelector(".act-steps"), have = ul.children.length;
+  const ul = el.querySelector(".act-steps"), hid = String(t.hidden || 0);
+  // a long task keeps only its first and latest steps: redraw the list when older ones were dropped
+  if (ul.dataset.hidden !== hid) { ul.textContent = ""; ul.dataset.hidden = hid; const hp = el.querySelector(".act-hidden"); hp.hidden = !t.hidden; hp.textContent = t.hidden ? `${t.hidden} earlier steps are not shown.` : ""; }
+  const have = ul.children.length;
   for (let i = have; i < t.steps.length; i++) { const li = document.createElement("li"); li.innerHTML = `<span class="i"></span><span>${esc(t.steps[i].text)}</span>`; ul.append(li); }
   [...ul.children].forEach((li, i) => { const now = run && i === t.steps.length - 1; li.classList.toggle("now", now); const ic = li.firstElementChild; const want = now ? '<span class="spin"></span>' : ""; if (ic.innerHTML !== want) ic.innerHTML = want; });
   const useEl = el.querySelector(".use"), ut = useText(t.use);
@@ -238,7 +241,12 @@ activity.onChange(tick);
 setInterval(() => { if (activity.running().length || (!$("#activity-pill").hidden && !pillText.startsWith("AI:"))) tick(); }, 1000);
 
 // ------------------------------------------------------------ copy-and-paste (only when no AI is connected)
-ai.setPasteHandler(({ system, prompt, title, search, json }) => new Promise((resolve, reject) => {
+// One paste dialog at a time: parts of a course built side by side wait their turn. Stopping the task closes it.
+let pasteTurn = Promise.resolve();
+ai.setPasteHandler((args) => { const mine = pasteTurn.then(() => pasteDialog(args)); pasteTurn = mine.catch(() => {}); return mine; });
+const pasteDialog = ({ system, prompt, title, search, json, signal }) => new Promise((resolve, reject) => {
+  const stopped = () => reject(Object.assign(new Error("Stopped."), { kind: "stopped" }));
+  if (signal?.aborted) return stopped();
   const box = document.createElement("div");
   box.className = "modal";
   const full = (system ? `${system}\n\n` : "") + prompt;
@@ -258,8 +266,9 @@ ai.setPasteHandler(({ system, prompt, title, search, json }) => new Promise((res
     if (x === "ok") { const v = $("#paste-answer", box).value; if (!v.trim()) return toast("Paste the answer first.", "bad"); close(); resolve(v); }
     if (x === "cancel" || x === "setup") { close(); reject(new Error("Cancelled.")); }
   });
+  signal?.addEventListener("abort", () => { if (box.isConnected) { close(); stopped(); } }, { once: true });
   $("#paste-answer", box).focus();
-}));
+});
 
 // Before an AI button runs: true when it can run now. Otherwise it says exactly why.
 export function needAI() {

@@ -6,6 +6,15 @@ const listeners = new Set();
 let tasks = [];
 let counter = 0;
 const HISTORY = 30;
+const MAX_STEPS = 200; // a long task (building a whole course) keeps its first step and the latest ones
+// Keep at most HISTORY + 5 tasks; the oldest finished ones go first, running ones always stay.
+function trim(list) {
+  let extra = list.length - (HISTORY + 5);
+  if (extra <= 0) return list;
+  const out = [];
+  for (let i = list.length - 1; i >= 0; i--) { if (extra > 0 && list[i].status !== "running") { extra--; continue; } out.push(list[i]); }
+  return out.reverse();
+}
 
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = () => listeners.forEach((f) => { try { f(tasks); } catch { /* a closed panel */ } });
@@ -29,11 +38,19 @@ const save = () => state.set("activity", tasks.filter((t) => t.status !== "runni
 export function begin(title, area = "") {
   const controller = new AbortController();
   const t = { id: `a${Date.now().toString(36)}${counter++}`, title, area, status: "running", started: Date.now(), finished: null, steps: [], result: "", use: null, controller };
-  tasks = [t, ...tasks].slice(0, HISTORY + 5);
+  tasks = trim([t, ...tasks]);
   emit();
   const handle = {
     id: t.id, signal: controller.signal,
-    step(text) { if (t.status !== "running") return; const last = t.steps.at(-1); if (last) last.end = Date.now(); t.steps.push({ text, at: Date.now() }); emit(); },
+    step(text) {
+      if (t.status !== "running") return;
+      const last = t.steps.at(-1), line = String(text).slice(0, 600);
+      if (last?.text === line) return; // parallel calls in one task often say the same thing at once
+      if (last) last.end = Date.now();
+      t.steps.push({ text: line, at: Date.now() });
+      if (t.steps.length > MAX_STEPS) { t.steps.splice(1, t.steps.length - MAX_STEPS); t.hidden = (t.hidden || 0) + 1; }
+      emit();
+    },
     done(result = "") { if (t.status !== "running") return; t.status = "done"; t.result = String(result).slice(0, 300); t.finished = Date.now(); const last = t.steps.at(-1); if (last) last.end = t.finished; emit(); save(); },
     fail(error) { if (t.status !== "running") return; t.status = controller.signal.aborted ? "stopped" : "failed"; t.result = controller.signal.aborted ? "Stopped by you." : String(error?.message || error).slice(0, 300); t.finished = Date.now(); emit(); save(); },
     // which connection and model is answering right now (told before each call)

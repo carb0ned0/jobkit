@@ -7,30 +7,37 @@ import * as intake from "./intake.js";
 import * as practice from "./practice.js";
 import { localAvailable } from "../ai/providers.js";
 
-export async function writeContent(skill, unit, lesson) {
-  const readings = await readSource.readAll(lesson.resources || [], 3);
+// o (optional, from the course builder): style (language, depth, quiz size…), task (Activity task to log into),
+// read: false = write without reading the resources first (faster).
+export async function writeContent(skill, unit, lesson, o = {}) {
+  const readings = o.read === false ? [] : await readSource.readAll(lesson.resources || [], 3);
   const ok = readings.filter((r) => r.text);
   lesson.read_ok = ok.length;
-  lesson.read_note = readings.length
+  lesson.read_note = o.read === false ? "Written without reading the resources first (chosen in the course builder)."
+    : readings.length
     ? `${ok.length} of ${readings.length} resource texts were read${ok.length ? ` (${[...new Set(ok.map((r) => r.how))].join(", ")})` : ""}.${readings.length > ok.length ? (localAvailable() ? " The others could not be read (a paywall, a sign-in or the site blocks programs)." : " The others do not let a web page read them; run JobKit on your computer to read more.") : ""}`
     : "This lesson has no resource links to read.";
-  lesson.content = await features.lessonContent(skill, unit, lesson, lesson.resources || [], readings, intake.summary(skill.id, "course"));
+  lesson.content = await features.lessonContent(skill, unit, lesson, lesson.resources || [], readings, intake.summary(skill.id, "course"), { ...(o.style || {}), task: o.task || null });
   return lesson.content;
 }
 
-// Returns {list, dropped}. avoid: earlier exercise tasks; missed: tasks answered wrong; focus: replace one exercise.
+// Returns {list, dropped}. avoid: earlier exercise tasks; missed: tasks answered wrong; focus: replace one exercise;
+// style and task: from the course builder.
 export async function makeExercises(skill, lesson, n, lang, opts = {}) {
-  let list = await features.exercises(skill, lesson, n, lang, opts);
-  let dropped = 0;
-  if (list.some((e) => e.kind === "code")) {
-    const keep = [];
-    for (const e of list) {
-      if (e.kind !== "code") { keep.push(e); continue; }
-      if (!e.tests.length || !e.solution) { dropped++; continue; }
-      const r = await practice.run(e.solution, e.tests).catch(() => null);
-      if (r && practice.summary(r).ok) keep.push(e); else dropped++;
-    }
-    list = keep;
+  const all = await features.exercises(skill, lesson, n, lang, opts);
+  const list = await keepPassing(all);
+  return { list, dropped: all.length - list.length };
+}
+
+// Keep only code items (exercises, test questions) whose own solution passes their checks; other kinds stay.
+// The same rule everywhere: a code question nobody could pass is worse than none.
+export async function keepPassing(items) {
+  const keep = [];
+  for (const e of items || []) {
+    if (e.kind !== "code") { keep.push(e); continue; }
+    if (!e.tests?.length || !e.solution) continue;
+    const r = await practice.run(e.solution, e.tests).catch(() => null);
+    if (r && practice.summary(r).ok) keep.push(e);
   }
-  return { list, dropped };
+  return keep;
 }

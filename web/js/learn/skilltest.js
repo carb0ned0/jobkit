@@ -4,12 +4,24 @@ import * as state from "../state.js";
 import { normalizeUser } from "../core/learn.js";
 import * as features from "../ai/features.js";
 import * as practice from "./practice.js";
+import { matchChoice } from "./course.js";
 
 export const PASS = 0.7;
 
-export async function make(skill, lang) {
-  const qs = await features.placementTest(skill, lang);
-  return (qs || []).filter((q) => q && q.q).slice(0, 12).map((q, i) => ({ id: `q${i + 1}`, level: Math.max(1, Math.min(5, Number(q.level) || 1)), kind: q.kind === "code" && lang !== "text" ? "code" : q.kind === "short" ? "short" : "choice", q: String(q.q), choices: (q.choices || []).map(String).slice(0, 6), answer: String(q.answer ?? ""), starter: String(q.starter || ""), tests: practice.parseTests(q.tests || []), solution: String(q.solution || "") }));
+// o (optional, from the course builder): code (false = no code questions), style, task.
+export async function make(skill, lang, o = {}) {
+  const qs = await features.placementTest(skill, lang, o);
+  return normalize(qs, lang);
+}
+// Up to 12 questions in the test's shape. A choice question needs 2+ choices and an answer that is one of them
+// (it could never be answered otherwise); a code question needs checks.
+export function normalize(qs, lang) {
+  return (Array.isArray(qs) ? qs : []).filter((q) => q && q.q).map((q) => {
+    const kind = q.kind === "code" && lang !== "text" ? "code" : q.kind === "short" ? "short" : "choice";
+    const choices = (Array.isArray(q.choices) ? q.choices : []).map(String).slice(0, 6);
+    return { level: Math.max(1, Math.min(5, Number(q.level) || 1)), kind, q: String(q.q), choices, answer: kind === "choice" ? matchChoice(choices, q.answer) : String(q.answer ?? ""), starter: String(q.starter || ""), tests: practice.parseTests(q.tests || []), solution: String(q.solution || "") };
+  }).filter((q) => (q.kind === "choice" ? q.choices.length >= 2 && q.answer != null : q.kind === "code" ? q.tests.length > 0 : true))
+    .slice(0, 12).map((q, i) => ({ id: `q${i + 1}`, ...q }));
 }
 
 // Check one answer. Choice: exact match. Code: run the checks. Short: the AI grades it.

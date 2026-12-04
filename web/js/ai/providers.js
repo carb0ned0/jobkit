@@ -134,7 +134,11 @@ export const setUsageListener = (fn) => { onUsage = fn; };
 // Told just before each call: which connection, model and thinking level answer this step.
 export const setCallListener = (fn) => { onCall = fn; };
 export const setRetryListener = (fn) => { onRetry = fn; };
-const note = (m) => onRetry?.(m);
+// Per-call listeners: ask({onNote, onCall, onUse}) wins over the ones set above, so several calls can run at once
+// and each logs into its own Activity task. Notes from deep inside a provider call find their listener through
+// the call's stop signal.
+const noteFor = new WeakMap();
+const note = (m, signal) => ((signal && noteFor.get(signal)) || onRetry)?.(m);
 const session = { calls: 0 };
 export const usageCount = () => session.calls;
 
@@ -142,13 +146,14 @@ export const usageCount = () => session.calls;
 //   use: answer with this saved connection (no fallback). Otherwise the active one, then the fallbacks.
 export async function ask(opts = {}) {
   const st = store(), first = opts.use || st.active;
+  if (opts.onNote && opts.signal) noteFor.set(opts.signal, opts.onNote);
   try { return await askOne(first, opts); }
   catch (e) {
     if (opts.use || opts.noFallback || !st.fallback || !FALLBACK_KINDS.has(e.kind) || opts.signal?.aborted) throw e;
     const tried = [{ id: first, name: connName(first), message: e.message }];
     for (const id of fallbackOrder(first)) {
-      note(`${connName(first)}: ${e.message} Trying ${connName(id)} instead.`);
-      try { const text = await askOne(id, opts); health.usedFallback(first, id); note(`Answered by ${connName(id)}.`); return text; }
+      note(`${connName(first)}: ${e.message} Trying ${connName(id)} instead.`, opts.signal);
+      try { const text = await askOne(id, opts); health.usedFallback(first, id); note(`Answered by ${connName(id)}.`, opts.signal); return text; }
       catch (e2) { if (e2.kind === "stopped") throw e2; tried.push({ id, name: connName(id), message: e2.message }); }
     }
     e.tried = tried;
@@ -157,13 +162,13 @@ export async function ask(opts = {}) {
 }
 // Which model a task uses: the light model for light work when one is set, else the main model.
 export function modelFor(id, tier = "heavy") { const s = settings(id); return (tier === "light" && s.light_model) || s.model || PROVIDERS[s.provider]?.models?.[0] || ""; }
-async function askOne(id, { system = "", prompt, search = false, title = "AI step", maxTokens, json = false, signal, tier = "heavy", thinking, onUse } = {}) {
+async function askOne(id, { system = "", prompt, search = false, title = "AI step", maxTokens, json = false, signal, tier = "heavy", thinking, onUse, onCall: callListener } = {}) {
   const s = thinking ? { ...settings(id), thinking } : settings(id);
   maxTokens = maxTokens || Number(s.max_tokens) || 6000;
   session.calls++;
   if (s.provider === "paste") {
     if (!pasteHandler) throw new AIError("Copy-and-paste mode needs the app window open.");
-    const text = await pasteHandler({ system, prompt, title, search, json });
+    const text = await pasteHandler({ system, prompt, title, search, json, signal });
     if (!text || !text.trim()) throw new AIError("No answer was pasted.", { kind: "stopped" });
     return text;
   }
@@ -172,7 +177,7 @@ async function askOne(id, { system = "", prompt, search = false, title = "AI ste
   const model = modelFor(id, tier);
   const wantSearch = search && canSearch(id);
   health.checking(s.provider, model);
-  onCall?.({ conn: id, name: connName(id), provider: s.provider, model: s.provider === "local" ? ((tier === "light" && s.light_model) || s.model || "default model") : model, tool: s.provider === "local" ? s.tool : "", thinking: s.thinking || "default" });
+  (callListener || onCall)?.({ conn: id, name: connName(id), provider: s.provider, model: s.provider === "local" ? ((tier === "light" && s.light_model) || s.model || "default model") : model, tool: s.provider === "local" ? s.tool : "", thinking: s.thinking || "default" });
   try {
     let out;
     if (s.provider === "anthropic") out = await askAnthropic(s, model, system, prompt, wantSearch, maxTokens, signal);
@@ -182,8 +187,7 @@ async function askOne(id, { system = "", prompt, search = false, title = "AI ste
     health.ok({ provider: s.provider, model: out.model || model, asked: model, fallback: out.model && out.model !== model ? out.model : null });
     const use = { conn: id, model: out.model || model, ...(out.usage || {}) };
     usage.record(use).catch(() => {});
-    onUsage?.(use);
-    onUse?.(use);
+    (onUse || onUsage)?.(use);
     return out.text;
   } catch (e) {
     const err = e instanceof AIError ? e : network(e, s.provider);
@@ -212,7 +216,7 @@ async function withRetry(fn, signal, label) {
     catch (e) {
       if (e.kind === "stopped" || !retryable(e, attempt)) throw e;
       const sec = e.retryAfter || (e.kind === "busy" ? 4 * (attempt + 1) : 10);
-      note(`${label}: ${e.kind === "busy" ? "overloaded" : "rate limit"} (${e.status} ${e.code || ""}); waiting ${sec} s as ${e.retryAfter ? "the provider asked" : "a pause"}, then trying again`);
+      note(`${label}: ${e.kind === "busy" ? "overloaded" : "rate limit"} (${e.status} ${e.code || ""}); waiting ${sec} s as ${e.retryAfter ? "the provider asked" : "a pause"}, then trying again`, signal);
       await wait(sec, signal);
     }
   }
@@ -241,7 +245,7 @@ async function askAnthropic(s, model, system, prompt, search, maxTokens, signal)
       return res;
     } catch (e) {
       if (e?.name === "AbortError" || signal?.aborted) throw new AIError("Stopped.", { kind: "stopped" });
-      if (e?.status === 400 && params.output_config && /effort|output_config/i.test(JSON.stringify(e.error || e.message || ""))) { delete params.output_config; note(`${model} does not take an effort setting; asked again without it`); return call(); }
+      if (e?.status === 400 && params.output_config && /effort|output_config/i.test(JSON.stringify(e.error || e.message || ""))) { delete params.output_config; note(`${model} does not take an effort setting; asked again without it`, signal); return call(); }
       if (e?.status) throw parseAnthropic(e.status, e.error, e.headers, model);
       throw network(e, "anthropic");
     }
@@ -270,8 +274,8 @@ async function askGemini(s, model, system, prompt, search, maxTokens, json, sign
       catch (e) {
         const said = String(e.providerMessage || e.message);
         if (!tc?.thinkingLevel || !/thinking.?level/i.test(said)) throw e;
-        if (tc.thinkingLevel === "minimal" && /minimal/i.test(said)) { GEMINI_NO_MINIMAL.add(m); note(`${m} has no "minimal" thinking; asked again with "low"`); }
-        else { GEMINI_LEVEL_OFF.add(m); note(`${m} takes a thinking budget, not a level; asked again`); }
+        if (tc.thinkingLevel === "minimal" && /minimal/i.test(said)) { GEMINI_NO_MINIMAL.add(m); note(`${m} has no "minimal" thinking; asked again with "low"`, signal); }
+        else { GEMINI_LEVEL_OFF.add(m); note(`${m} takes a thinking budget, not a level; asked again`, signal); }
         body.generationConfig.thinkingConfig = geminiThinking(m, s.thinking);
         data = await withRetry(() => request(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, body, { "x-goog-api-key": s.key }, signal, parseGemini, m), signal, m);
       }
@@ -281,13 +285,13 @@ async function askGemini(s, model, system, prompt, search, maxTokens, json, sign
         const reason = cand?.finishReason || data.promptFeedback?.blockReason || "no text";
         throw new AIError(reason === "MAX_TOKENS" ? "The answer was cut off. Raise “Longest answer” on the AI page." : `Gemini returned no answer (${reason}).`, { kind: reason === "MAX_TOKENS" ? "cutoff" : /SAFETY|BLOCK|PROHIBITED/.test(reason) ? "refused" : "other", providerMessage: reason, provider: "gemini", model: m });
       }
-      if (i > 0) note(`Answered by ${m}, because ${model} was not available`);
+      if (i > 0) note(`Answered by ${m}, because ${model} was not available`, signal);
       const um = data.usageMetadata || {};
       return { text, model: data.modelVersion || m, usage: { input: um.promptTokenCount || 0, output: (um.candidatesTokenCount || 0) + (um.thoughtsTokenCount || 0), thinking: um.thoughtsTokenCount || 0 } };
     } catch (e) {
       lastError = e;
       if (e.kind === "stopped" || e.kind === "invalid" || !switchable(e) || i === chain.length - 1) throw e;
-      note(`${m}: ${e.message} Provider said: “${String(e.providerMessage).slice(0, 140)}”. Trying ${chain[i + 1]}.`);
+      note(`${m}: ${e.message} Provider said: “${String(e.providerMessage).slice(0, 140)}”. Trying ${chain[i + 1]}.`, signal);
     }
   }
   throw lastError;
@@ -375,23 +379,38 @@ export async function test(id) {
 }
 
 // Pull JSON out of a model's answer (it may wrap it in ``` fences or add a sentence).
+// Read the JSON in a model's answer. Tried in this order: the whole answer (when it starts with { or [), blocks
+// fenced as ```json, the first {...} in the text (several starts are tried), then any other fenced block. A JSON
+// object wins over a bare list: a code example inside a string value (a lesson's "[1, 2, 3]") is never taken
+// for the answer.
+function balanced(c, start) {
+  const open = c[start], close = open === "{" ? "}" : "]";
+  let depth = 0, inStr = false, escp = false;
+  for (let i = start; i < c.length; i++) {
+    const ch = c[i];
+    if (inStr) { if (escp) escp = false; else if (ch === "\\") escp = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true;
+    else if (ch === open) depth++;
+    else if (ch === close && --depth === 0) { try { return { value: JSON.parse(c.slice(start, i + 1)) }; } catch { return null; } }
+  }
+  return null;
+}
 export function parseJson(text) {
-  const s = String(text || "");
-  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidates = fence ? [fence[1], s] : [s];
-  for (const c of candidates) {
-    const start = c.search(/[[{]/);
-    if (start < 0) continue;
-    const open = c[start], close = open === "{" ? "}" : "]";
-    let depth = 0, inStr = false, escp = false;
-    for (let i = start; i < c.length; i++) {
-      const ch = c[i];
-      if (inStr) { if (escp) escp = false; else if (ch === "\\") escp = true; else if (ch === '"') inStr = false; continue; }
-      if (ch === '"') inStr = true;
-      else if (ch === open) depth++;
-      else if (ch === close && --depth === 0) { try { return JSON.parse(c.slice(start, i + 1)); } catch { break; } }
+  const s = String(text || ""), t = s.trim();
+  const fences = [...s.matchAll(/```(json)?\s*([\s\S]*?)```/gi)];
+  const candidates = [...(/^[[{]/.test(t) ? [[t, 1]] : []), ...fences.filter((f) => f[1]).map((f) => [f[2], 1]), [s, 30], ...fences.filter((f) => !f[1]).map((f) => [f[2], 1])];
+  let list = null;
+  for (const [c, tries] of candidates) {
+    let from = 0;
+    for (let n = 0; n < tries; n++) {
+      const start = c.slice(from).search(/[[{]/);
+      if (start < 0) break;
+      const r = balanced(c, from + start);
+      if (r && r.value && typeof r.value === "object") { if (!Array.isArray(r.value)) return r.value; list ??= r.value; }
+      from += start + 1;
     }
   }
+  if (list) return list;
   throw new AIError("The answer was not in the expected format (JSON). Try again, or paste only the JSON part.", { kind: "other" });
 }
 

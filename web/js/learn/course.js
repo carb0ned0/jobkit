@@ -3,7 +3,10 @@
 //   Each unit: objectives ("You can …") and 3 pre-check questions (all right = you may skip ahead).
 //   Each lesson: explanation, key ideas, worked example, partly worked example, practice, recall quiz, summary,
 //   sources it was built from, what comes next. A unit unlocks when the one before is mastered: its unit test
-//   passed (80%), its pre-check passed, or you unlock it yourself.
+//   passed (80%, or the pass mark chosen in the course builder), its pre-check passed, or you unlock it yourself.
+// Optional parts the course builder adds (always read with ?. so older courses work unchanged):
+//   c.settings {pass, language}  c.placement {questions, at}  c.final_exam {questions, results, at, passed, score}
+//   c.notes {cheatsheet, glossary, at}  c.interview {questions, at}  c.build (the last build)  u.prove_it.guide
 // Courses are saved in the browser under the key "courses", one per skill.
 import * as state from "../state.js";
 
@@ -14,28 +17,45 @@ export async function save(skillId, course) { await state.set("courses", { ...al
 export async function remove(skillId) { const c = { ...all() }; delete c[skillId]; await state.set("courses", c); }
 
 // Give every unit and lesson a stable id, clamp numbers, drop empty parts.
-export function normalize(units, by = "catalog") {
+// shape (optional, from the course builder): {maxLessons} = the most lessons a unit may have.
+export function normalize(units, by = "catalog", shape = {}) {
   const seen = new Set();
+  const maxLessons = Math.max(1, Math.min(10, Number(shape.maxLessons) || 10));
   const out = (units || []).filter((u) => u && Array.isArray(u.lessons) && u.lessons.length).map((u, ui) => {
     const stage = Math.max(0, Math.min(4, Number(u.stage) || 0));
     const unitId = `u${ui + 1}`;
     return {
       id: unitId, stage, title: String(u.title || `Unit ${ui + 1}`).trim(), goal: String(u.goal || "").trim(),
-      lessons: u.lessons.filter((l) => l && l.title).slice(0, 10).map((l, li) => {
+      lessons: u.lessons.filter((l) => l && l.title).slice(0, maxLessons).map((l, li) => {
         let id = `${unitId}-${slug(l.title)}`;
         while (seen.has(id)) id += `-${li}`;
         seen.add(id);
-        return { id, title: String(l.title).trim(), goal: String(l.goal || "").trim(), minutes: Math.max(5, Math.min(600, Number(l.minutes) || 30)), practice: l.practice === "quiz" ? "quiz" : "code", resources: (l.resources || []).filter((r) => r && (r.title || r.url)).slice(0, 5).map((r) => ({ id: r.id || "", title: String(r.title || r.url), url: /^https?:\/\//.test(r.url || "") ? r.url : "", why: String(r.why || "") })), done: false, content: null, exercises: null, results: {} };
+        return { id, title: String(l.title).trim(), goal: String(l.goal || "").trim(), minutes: Math.max(5, Math.min(600, Number(l.minutes) || 30)), practice: l.practice === "quiz" ? "quiz" : "code", resources: (l.resources || []).filter((r) => r && (r.title || r.url)).slice(0, 5).map((r) => ({ id: r.id || "", title: String(r.title || r.url), url: /^https?:\/\//.test(r.url || "") ? r.url : "", why: String(r.why || "") })), review_of: (Array.isArray(l.review_of) ? l.review_of : []).map(String).slice(0, 3), done: false, content: null, exercises: null, results: {} };
       }),
       prove_it: { task: String(u.prove_it?.task || "Build something small that uses what you learned.").trim(), rubric: (u.prove_it?.rubric || []).map(String).slice(0, 6) },
       proof: null,
       objectives: (u.objectives || []).map((x) => String(x).trim()).filter(Boolean).slice(0, 6),
-      precheck: (u.precheck || []).filter((q) => q?.q && q.choices?.length && q.answer).slice(0, 4).map((q, i) => ({ id: `p${i + 1}`, q: String(q.q), choices: q.choices.map(String), answer: String(q.answer) })),
+      precheck: cleanPrecheck(u.precheck),
       unit_test: null, unlocked: false, precheck_result: null,
     };
   });
-  for (const [ui, u] of out.entries()) u.lessons.forEach((l, li) => { l.review_of = (units[ui]?.lessons?.[li]?.review_of || []).map(String).slice(0, 3); });
   return { version: 3, by, built: new Date().toISOString(), units: out };
+}
+// The choice an answer means: the same text, else the same ignoring case and spaces, else a letter (A to F) or a
+// number (1 to 6) for its place in the list. null when it matches none (such a question could never be answered).
+export function matchChoice(choices, answer) {
+  const list = (Array.isArray(choices) ? choices : []).map(String), a = String(answer ?? "").trim();
+  if (!a || !list.length) return null;
+  const same = list.find((c) => c === a) ?? list.find((c) => c.trim().toLowerCase() === a.toLowerCase());
+  if (same != null) return same;
+  const m = /^(?:\(?([a-f])\)?|([1-6]))[.):]?$/i.exec(a);
+  const i = m ? (m[1] ? m[1].toLowerCase().charCodeAt(0) - 97 : Number(m[2]) - 1) : -1;
+  return i >= 0 && i < list.length ? list[i] : null;
+}
+// Pre-check questions: keep up to 4 that have a question, 2+ choices and an answer that is one of the choices.
+export function cleanPrecheck(list) {
+  return (Array.isArray(list) ? list : []).filter((q) => q?.q && Array.isArray(q.choices) && q.choices.length >= 2 && matchChoice(q.choices, q.answer) != null)
+    .slice(0, 4).map((q, i) => ({ id: `p${i + 1}`, q: String(q.q), choices: q.choices.map(String), answer: matchChoice(q.choices, q.answer) }));
 }
 
 // Older saved courses: add the new fields so every page can rely on them.
@@ -46,6 +66,8 @@ export function migrate(c) {
   return c;
 }
 export const MASTERY = 0.8;
+// The pass mark for this course's unit tests and final exam (chosen in the course builder; 80% if not set).
+export const passMark = (c) => { const p = Number(c?.settings?.pass); return p >= 0.5 && p <= 1 ? p : MASTERY; };
 export const mastered = (u) => !!(u.unit_test?.passed || u.precheck_result?.passed || u.proof?.passed);
 // Is unit `ui` open? The first unit always is; the others open when the one before is mastered, or by hand.
 export function unitState(c, ui) {

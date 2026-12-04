@@ -66,6 +66,38 @@ const HANDLERS = [
     { level: 5, kind: "choice", q: "What does the GIL limit in CPython?", choices: ["Threads running Python code at once", "Memory size", "File size", "Imports"], answer: "Threads running Python code at once" },
     { level: 5, kind: "choice", q: "asyncio is best for…", choices: ["Many waits on network or disk", "Heavy maths", "GPU work", "Drawing"], answer: "Many waits on network or disk" },
   ] })],
+  // course builder parts
+  [/Write a pre-check for the unit/, () => ({ precheck: [
+    { q: "Which step comes first when you meet a new problem?", choices: ["Understand what is asked", "Write code at once", "Ask for the answer", "Skip it"], answer: "Understand what is asked" },
+    { q: "What does a tiny example help you see?", choices: ["How the idea works", "Nothing useful", "Only the spelling", "The final grade"], answer: "How the idea works" },
+    { q: "Why try an empty or unusual input?", choices: ["It finds hidden mistakes", "It runs faster", "It looks good", "No reason"], answer: "It finds hidden mistakes" },
+  ] })],
+  [/Write the final exam for the course/, (p) => {
+    const units = [...p.matchAll(/^(\d+)\. ([^:\n]{1,80}):/gm)].slice(0, 8);
+    const qs = (units.length ? units : [[0, "1", "the course"]]).flatMap((m) => [
+      { unit: Number(m[1]), kind: "choice", q: `What is the best way to check you really understand “${m[2].trim()}”?`, choices: ["Solve a new problem with it", "Read the notes again", "Copy an example", "Watch a video"], answer: "Solve a new problem with it", why: "Using an idea on a new problem shows real understanding." },
+      { unit: Number(m[1]), kind: "choice", q: `You get stuck on a task from “${m[2].trim()}”. What should you do first?`, choices: ["Break it into smaller steps", "Start again from zero", "Give up", "Change the task"], answer: "Break it into smaller steps", why: "Small steps make the stuck part easy to find." },
+    ]);
+    qs.push({ unit: 1, kind: "code", q: "Write total(nums) that returns the sum of a list (0 for an empty list).", starter: "def total(nums):\n    pass\n", tests: ["assert total([1, 2, 3]) == 6", "assert total([]) == 0", "assert total([-1, 1]) == 0"], solution: "def total(nums):\n    return sum(nums)\n", why: "sum() adds every item and gives 0 for an empty list." });
+    return { questions: qs };
+  }],
+  [/Write a step-by-step guide for the project/, () => ({ steps: [
+    { title: "Plan it", do: "Write what your project must do in 3 to 5 lines. Pick the smallest version that still shows the skill.", done_when: "You have a short written plan." },
+    { title: "Build the core", do: "Make the main part work on one tiny example first. Run it after every change.", done_when: "The main part works on one example." },
+    { title: "Test it", do: "Try a normal, an empty and an unusual input. Fix what breaks.", done_when: "All three kinds of input work." },
+    { title: "Explain it", do: "Write a README: what it does, how to run it, and one thing you learned.", done_when: "Someone else could run it from your README." },
+    { title: "Share it", do: "Put it on GitHub or a public page and add the link to your project here.", done_when: "The link opens for anyone." },
+  ], deliverables: ["A link to the code or write-up", "A README that says how to run it"], stretch: ["Add one feature a real user would ask for"], hours: 6 })],
+  [/Write a one-page cheat sheet/, (p) => {
+    const units = [...between(p, "Units and lessons:", "Cheat sheet:").matchAll(/^- ([^:\n]{1,80}): (.+)$/gm)].slice(0, 8);
+    const cheatsheet = (units.length ? units : [[0, "Basics", "Core ideas"]]).map((m) => `## ${m[1].trim()}\n${m[2].split(";").slice(0, 4).map((l) => `- **${l.trim()}**: the one rule to remember (demo)`).join("\n")}`).join("\n\n") + "\n\n```python\n# a tiny example\nprint(sum([1, 2, 3]))  # 6\n```\n\n(Sample cheat sheet from the demo AI.)";
+    return { cheatsheet, glossary: [{ term: "Edge case", means: "An unusual input, like an empty list, that often finds mistakes." }, { term: "Worked example", means: "A solution shown step by step, with the reason for each step." }, { term: "Spaced review", means: "Practising again after a few days so you remember longer." }, { term: "Rubric", means: "The list of checks used to judge a piece of work." }] };
+  }],
+  [/Write interview practice questions/, () => ({ questions: [
+    { q: "Tell me about a project where you used this skill.", answer: "Pick one project. Say the problem, what **you** did, one hard part and how you solved it, and the result.\n\n(Sample answer from the demo AI.)", tip: "Keep it under two minutes and end with the result.", level: 1 },
+    { q: "How do you check that your work is correct?", answer: "- Test small examples first\n- Try edge cases (empty, zero, very large)\n- Ask someone to review it\n\n(Sample answer from the demo AI.)", tip: "Name a real check you used.", level: 2 },
+    { q: "What would you do if you found a bug the day before a release?", answer: "Judge the impact, tell the team early, fix or roll back the smallest part, and add a test so it cannot come back.\n\n(Sample answer from the demo AI.)", tip: "Show calm steps, not panic.", level: 3 },
+  ] })],
   [/Research what skills an early-career person needs/, (p) => {
     const ids = [...p.matchAll(/ \[([\w-]+)\]: named in ([\d.]+)%/g)].slice(0, 8);
     const skills = ids.map((m, i) => ({ name: m[1].replace(/-/g, " "), catalog_id: m[1], need: Number(m[2]) >= 25 ? "required" : "preferred", level: i < 3 ? 4 : 3, why: "Named often in your postings (demo).", evidence: `named in ${m[2]}% of postings`, sources: [] }));

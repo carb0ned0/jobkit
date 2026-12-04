@@ -18,13 +18,22 @@ export class AgentError extends Error { constructor(message, extra = {}) { super
 // The interface registers a dialog here: (error, {title}) => {use: id} | {retry: true} | null (cancel).
 let recovery = null;
 export const setRecoveryHandler = (fn) => { recovery = fn; };
+// One question at a time: calls that fail while the dialog is open (parts of a course built side by side) wait
+// for the same answer instead of opening a dialog each.
+let asking = null;
+function askRecovery(error, title) {
+  if (!asking) asking = Promise.resolve().then(() => recovery(error, { title })).finally(() => { asking = null; });
+  return asking;
+}
+export const recoveryOpen = () => !!asking;
 
 // run({ area, title, prompt, system, json, search, maxTokens, did, facts, remember, task, uses, use })
 //   area      memory area, for example "learning:python" (empty = no memory)
 //   json      true = the answer must be a JSON object (returned parsed)
 //   did       one line saved to memory about what this run did
 //   facts     hard facts the app knows (counts, choices), saved to memory
-//   task      an existing activity handle to log into (optional)
+//   task      an existing activity handle to log into (optional); several calls may share one task
+//   quiet     with task: log only what matters (retries, problems), not every routine step
 //   uses      kinds of your data in the prompt: cv, jobs, learning, notes (see providers.SHARE_KINDS)
 //   use       answer with this saved connection only (set by the recovery dialog)
 //   tier      "heavy" (course design, lessons, research) or "light" (sorting, short answers): picks the model
@@ -35,6 +44,7 @@ export async function run(args = {}) {
   if (off.length) throw new AgentError(`This AI step needs ${off.map((k) => ai.SHARE_KINDS[k].replace(/^./, (c) => c.toLowerCase())).join(" and ")}, which you chose not to share with the AI. Change it on the AI page under “What the AI may see”.`, { kind: "share", blocked: off });
   const own = !task;
   const t = task || activity.begin(title, area);
+  if (t.stopped) throw new AgentError("Stopped.", { kind: "stopped" });
   let use = args.use;
   for (let attempt = 0; ; attempt++) {
     try {
@@ -44,7 +54,8 @@ export async function run(args = {}) {
     } catch (error) {
       if (!t.stopped && recovery && RECOVER.has(error.kind) && attempt < 4) {
         t.step(`Stopped: ${error.message}${error.tried?.length > 1 ? ` (also tried ${error.tried.slice(1).map((x) => x.name).join(", ")})` : ""}`);
-        const choice = await recovery(error, { title });
+        const choice = await askRecovery(error, title);
+        if (t.stopped) throw new AgentError("Stopped.", { kind: "stopped" });
         if (choice) { use = choice.use || undefined; t.step(use ? `Trying again with ${ai.connName(use)}` : "Trying again"); continue; }
       }
       if (own) t.fail(error);
@@ -54,12 +65,12 @@ export async function run(args = {}) {
   }
 }
 
-async function once({ area = "", title = "AI task", prompt, system = "", json = true, search = false, maxTokens, did = "", facts = "", remember = true, tier = "heavy" }, t, use) {
+async function once({ area = "", title = "AI task", prompt, system = "", json = true, search = false, maxTokens, did = "", facts = "", remember = true, tier = "heavy", quiet = false }, t, use) {
   const paste = use ? use === "paste" : ai.isPaste();
-  ai.setRetryListener((msg) => t.step(msg));
-  ai.setUsageListener((u) => t.addUse?.(u));
-  ai.setCallListener((c) => t.calling?.(c));
-  t.step(paste ? "Waiting for you to paste the answer" : "Preparing the request");
+  // Listeners for this call only, so calls running at the same time each log into their own task.
+  const listen = { onNote: (msg) => t.step(msg), onUse: (u) => t.addUse?.(u), onCall: (c) => t.calling?.(c) };
+  const say = (msg) => { if (!quiet) t.step(msg); };
+  if (paste) t.step(`Waiting for you to paste the answer${quiet ? `: ${title}` : ""}`); else say("Preparing the request");
   const sh = ai.share();
   const pairs = sh.contact ? [] : privacy.contactMap(state.profile()?.person || {});
   const mem = area ? memory.forPrompt(area) : "";
@@ -70,24 +81,24 @@ async function once({ area = "", title = "AI task", prompt, system = "", json = 
     full = privacy.redact(full, pairs); sys = privacy.redact(sys, pairs);
     if (full + sys !== before) { sys = [sys, PRIVACY_RULE].filter(Boolean).join("\n\n"); t.step("Your contact details were replaced by placeholders before sending"); }
   }
-  if (!paste) t.step(search && ai.canSearch(use) ? "Searching the web and writing the answer" : "Writing the answer");
+  if (!paste) say(search && ai.canSearch(use) ? "Searching the web and writing the answer" : "Writing the answer");
   let text;
-  try { text = await ai.ask({ system: sys, prompt: full, search, title, maxTokens, json, signal: t.signal, use, tier }); }
+  try { text = await ai.ask({ system: sys, prompt: full, search, title, maxTokens, json, signal: t.signal, use, tier, ...listen }); }
   catch (e) {
     // Web search has its own, smaller free limit. When it is used up, carry on without it, and keep the real error if that fails too.
     if (!search || !(e.kind === "limited" || e.kind === "busy") || t.stopped) throw e;
     t.step(`Web search not available (${e.message}); continuing without web search`);
-    try { text = await ai.ask({ system: sys, prompt: `${full}\n\nWeb search is not available now: do not invent links. Use the vetted resources, and leave "url" empty unless you are sure of an exact official link.`, search: false, title, maxTokens, json, signal: t.signal, use, tier }); }
+    try { text = await ai.ask({ system: sys, prompt: `${full}\n\nWeb search is not available now: do not invent links. Use the vetted resources, and leave "url" empty unless you are sure of an exact official link.`, search: false, title, maxTokens, json, signal: t.signal, use, tier, ...listen }); }
     catch (e2) { if (!e2.providerMessage && e.providerMessage) e2.providerMessage = e.providerMessage; throw e2; }
   }
   let out = text;
   if (json) {
-    t.step("Reading the answer");
+    say("Reading the answer");
     try { out = ai.parseJson(text); }
     catch (parseError) {
       if (paste || t.stopped) throw new AgentError("The answer was not in the expected format (JSON). Try again.", { kind: "other" });
-      t.step("The answer was not valid JSON; asking once more");
-      text = await ai.ask({ system: sys, prompt: `${full}\n\nYour last answer could not be read. Answer again with ONLY one valid JSON object, no other text.`, title, maxTokens, json: true, signal: t.signal, use, tier });
+      t.step(`The answer was not valid JSON; asking once more${quiet ? ` (${title})` : ""}`);
+      text = await ai.ask({ system: sys, prompt: `${full}\n\nYour last answer could not be read. Answer again with ONLY one valid JSON object, no other text.`, title, maxTokens, json: true, signal: t.signal, use, tier, ...listen });
       try { out = ai.parseJson(text); } catch { throw parseError; }
     }
   }
