@@ -32,8 +32,13 @@ It runs two ways, from the same code:
   resources you add.
 - **Learning.** Measures which skills each kind of job requires or prefers, compares that with
   your level, and gives you an ordered plan. Each skill can become a **course** of modules with
-  **Theory**, **Practice** and **Next** parts. A dashboard shows your progress, study time and next
-  lesson.
+  **Theory**, **Practice** and **Next** parts. The **course builder** makes a whole course in one go,
+  or several courses one after another: the outline, every lesson, practice sets, pre-checks, unit
+  tests, a placement test, a final exam, project guides, a cheat sheet with glossary and interview
+  questions, or only the parts you choose, with options for level, length, practice, tests, sources,
+  language and pace. A dashboard shows your progress, study time and next lesson.
+- **Made for phones too.** Every page fits a phone screen, and long AI answers, links and code never
+  make the page wider or freeze it (checked at 320 to 1440 px by `scripts/mobile_check.mjs`).
 - **Job market research.** Keeps every posting it reads for 30 days, with filters, presets,
   trends and AI insights. Each run suggests more company boards, checked live before they are added.
 - **Skills, tests and a plan.** AI research on the skills your target jobs need, placement tests,

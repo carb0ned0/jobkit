@@ -11,9 +11,26 @@ accessibility standard), written here in our own words. The code is in `web/app.
   lesson pages).
 - **Spacing scale of 4 and 8 px** (`--s-1` … `--s-7`). Related things sit close; groups are separated by
   more space than their insides.
-- **Nothing overlaps.** Every flex child that holds text has `min-width: 0` so text can wrap; long words
-  break (`overflow-wrap`). `scripts/layout_check.js` checks every page at 375, 768, 1024 and 1440 px with
-  the sidebar open and collapsed, in light and dark.
+- **Nothing is wider than the screen, nothing overlaps.** The base styles are a safety net: the page
+  never scrolls sideways (`overflow-x: clip` on the root, so sticky bars still work); long words, links
+  and code names wrap anywhere (`overflow-wrap: anywhere`); pictures fit their box and code blocks
+  scroll inside it; every flex child that holds text has `min-width: 0`; buttons may wrap at phone
+  widths; tables sit in a `.table-wrap` that scrolls sideways on its own; a help tip opens as a strip
+  above the bottom bar on phones. On touch screens inputs use 16 px text, so phones do not zoom in when
+  you type, and dialogs and the phone menu use the real visible height (`dvh`).
+- **Long text never freezes a page.** Markdown is read in linear time (no pattern that backtracks on a
+  long line): a 50,000-letter AI answer renders in milliseconds, on one line or many.
+- **The main action stays in reach on a phone.** A long form keeps its result and main button in a bar
+  at the bottom (the course builder's estimate and **Build**), above the bottom menu and the safe area.
+- **Checked, not hoped.** `scripts/layout_check.js` visits every page and reports sideways scrolling,
+  anything past the right edge (in the page and in the top bar) and overlapping text (a bar that stays
+  in view is checked only against itself). `layoutCheck({ stress: true })` first makes every text very
+  long (a 300-letter word, long links and titles, long code names in answers, a 5,000-letter code line,
+  the AI activity pill on) and times a long Markdown answer, then puts everything back.
+  `node scripts/mobile_check.mjs` runs it in a test browser at 320, 360, 375, 390, 414, 768, 1024 and
+  1440 px, in light and dark, normal and stress (with `--buttons` also `scripts/button_check.js`), and
+  saves phone screenshots. It needs the dev server (`python3 scripts/devserver.py 8766`) and Playwright;
+  run it before a release.
 
 ## The side menu (researched 2026-11-30)
 

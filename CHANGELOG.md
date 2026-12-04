@@ -2,6 +2,15 @@
 
 Newest first. Each version also shows inside the app ("What's new") after it updates.
 
+## 5.3.0 (2026-12-04)
+
+- Course builder: build a whole course in one go, or several courses one after another. Everything from start to end (the outline, every lesson, practice sets, pre-checks, unit tests, the placement test, a final exam, project guides, a cheat sheet with glossary and interview questions), or only the parts you choose: just the outline, the modules, the practice or the test sets.
+- Options for every part of a course: where it starts and ends, lessons per unit, lesson length and depth, exercises and their difficulty, test sizes and the pass mark, sources, the course language and examples, and how to build (unit by unit, parts at the same time, what to do when one fails). Your choices are kept.
+- While a course builds you can study: each part is saved as soon as it is written and shows up on the course page. Stop, Skip and Continue never lose what was already written, and a part you write yourself meanwhile is kept.
+- Courses: a final exam that shows which units to review, step-by-step project guides, a new Notes tab (cheat sheet, glossary, interview questions with model answers), and a placement test that starts at once from its saved questions.
+- Phones: no page can get wider than the screen any more. Long words, links, titles and code wrap or scroll inside their own box, typing no longer makes the phone zoom in, and dialogs and the menu fit the visible screen.
+- Fixed: a long AI answer on one line could freeze the page for seconds (now it takes milliseconds); Rebuild deleted the course before the new one was ready; an AI answer with code in it could come back empty; parts written at the same time each opened their own error dialog.
+
 ## 5.2.0 (2026-11-30)
 
 - AI activity: running tasks come first, each task shows the connection and model that answers, finished tasks fold to one line, and filters for running and failed tasks. Click outside the panel or press Escape to close it.

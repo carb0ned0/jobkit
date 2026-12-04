@@ -15,7 +15,9 @@ Workflow) and **You**.
 ## 1. Open it
 
 Open the site link you were given, for example `https://<owner>.github.io/jobkit/`. Use Chrome,
-Edge, Firefox or Safari on a computer. Phones work, but a bigger screen is easier for resumes.
+Edge, Firefox or Safari on a computer or a phone. Every page fits a phone screen: long words, links
+and code wrap or scroll inside their own box instead of making the page wider, and very long AI answers
+show at once. A bigger screen is still easier for resumes.
 
 Do not use a private or incognito window: it forgets everything when you close it.
 
@@ -122,13 +124,44 @@ your computer (`python3 -m jobkit serve`), it fetches them for you.
    the biggest gaps first, then formats the library lacks (practice, video, a book, a project). Each run
    remembers where it looked and goes further the next time. Finds wait in the Library for you to review.
 2. **One page per skill.** Open a skill from **Courses**. Its tabs: **Overview** (your level, who
-   asks for it, your answers), **Lessons**, **Resources**, **Tests** and **Projects**.
-3. **Build my course.** First a few questions, written by the AI for this skill: your goal, what
-   you know (with three quick check questions), time, how you like to learn, and a project you want.
-   Then the AI designs units from your level up. Each unit has goals ("you can …"), a 3-question
-   **pre-check** (all right: you may skip ahead), lessons, a **unit test** and a **Prove it** project.
-   When a skill has few resources, JobKit first collects public ones (Wikipedia, Stack Overflow,
-   papers, articles).
+   asks for it, your answers), **Lessons**, **Resources**, **Tests**, **Projects** and **Notes**.
+3. **Build my course: the course builder.** One page builds a whole course in one go, start to end, or
+   only the parts you choose. Open it with **Build my course** on a skill, or **Build several courses**
+   on the Courses page and the Learning plan.
+   - **What to build:** **Everything** (the outline, every lesson, practice sets, pre-checks, unit tests,
+     the placement test, a final exam, project guides, a cheat sheet with a glossary, and interview
+     questions), **Just the outline**, **Modules and lessons**, **Practice sets**, **Test sets**, or
+     **Choose parts** to tick single parts. Each part shows how much of it is already written.
+   - **Options** (kept for next time, all folded under clear headings): where the course starts (your
+     level, from zero, or a stage you choose) and ends (job-ready or advanced); lessons per unit, lesson
+     length, how deep the explanations go, recall questions per lesson, and short reviews of earlier
+     lessons; exercises per lesson, the kind of practice (Python, SQL or written answers) and the
+     difficulty; questions per unit test and in the final exam, the pass mark (70, 80 or 90%), how many
+     interview questions, and code questions on or off; whether each lesson reads its resources first,
+     whether public resources are collected for a skill with few, and whether the AI may search the
+     web; the course language and where the examples come from; unit by unit (start unit 1 while the
+     rest is written) or part by part, 1 to 3 parts at the same time (copy and paste always writes one
+     at a time, and AI tools on your computer start at one), what happens when a part fails, writing
+     chosen parts again, keeping the screen on, and a notification when it is done.
+   - **Several courses at once:** tick the courses (the ones your target jobs need come first). They
+     are built one after another, each with its own line in Activity.
+   - The bar at the bottom always shows the estimate (AI calls and minutes) and **Build**. Before the
+     first build of a course, a few questions written for this skill: your goal, what you know (with
+     three quick checks), your time, how you like to learn, and a project you want. Then the estimate
+     to confirm.
+   - **While it builds** you can use the rest of the app (keep the tab open). Each part is saved as soon
+     as it is written, so you can start the first lessons at once. The builder shows each course with
+     its progress, what is being written now, and what could not be written (with the reason), with
+     **Stop** and **Skip this course**; afterwards **Build what is still missing** retries only what is
+     missing. A part that fails is skipped (or the build stops, if you chose that); three failures in a
+     row stop it. If the tab was closed, open the builder again and press **Continue it**.
+   - Without a connected AI, each part becomes a prompt you copy into a chat app and paste back, one at
+     a time. **Build from the catalog** (no AI) still makes a free course outline from the vetted catalog.
+   - The outline: each unit has goals ("you can …"), a 3-question **pre-check** (all right: you may skip
+     ahead), lessons, a **unit test** and a **Prove it** project. When a skill has few resources,
+     JobKit first collects public ones (Wikipedia, Stack Overflow, papers, articles).
+   - **Rebuild this course** opens the builder with **Design the outline again**: the course you have
+     stays until the new outline is ready.
 4. **Lessons** are written from what their resources say, in plain words, with the sources named.
    A lesson starts with **Why this matters** (a real situation) and ends with **Check yourself** ("I can …"
    statements to tick) and one **Real-world task** to do alone. Code shows as proper code blocks with
@@ -139,12 +172,17 @@ your computer (`python3 -m jobkit serve`), it fetches them for you.
    - **New questions:** **New quiz** asks different questions on the same ideas (more on what you
      missed). In practice, **New set** writes a different set, and **Try a different one** replaces one
      exercise. Code exercises run here; each is checked by running its own solution first.
-   - **Build it all (offline):** on the Lessons tab, **Build it all** writes every missing lesson,
-     exercise set and unit test, one after another, after showing an estimate. Then the course works
-     with no internet (units show "available offline"). Stop it any time in Activity; press again to
-     continue.
-5. **Tests.** The placement test sets your level. The **unit test** (pass mark 80%) opens the next
-   unit and raises your level. Python and SQL questions run in your browser.
+   - **The rest of the course:** the Lessons tab says what is not written yet, with **Build everything
+     that is missing** (one press, with your last options) and **Choose what to build**. While a build
+     runs, the tab shows its progress and each lesson as it is written. When everything is written the
+     course works with no internet (units show "available offline").
+5. **Tests.** The placement test sets your level; when the course has a saved set of questions it
+   starts at once (and offline), and **New questions** writes another set. The **unit test** opens the
+   next unit and raises your level. The **final exam** covers the whole course and then lists the units
+   to review. The pass mark is the one chosen in the builder (80% unless you changed it). Python and SQL
+   questions run in your browser.
+   **Projects** each have a step-by-step guide (or **Write a step-by-step guide**). **Notes** holds the
+   cheat sheet, the glossary, and interview questions, each with a strong answer to open and a tip.
 6. **Review.** Practice you pass comes back after 1, 3, 7, 14 and 30 days. A quiz question you miss,
    and every choice question, comes back too (a missed one tomorrow). On the Lessons tab, each lesson
    shows a small progress ring (quiz, practice, check yourself), and **continue here** marks the next one. **Tests and review**
