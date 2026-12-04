@@ -6,8 +6,9 @@
 // Returns [{route, dead: [...], small: [...], cut: [...], noname: [...]}] for the routes with problems.
 window.buttonCheck = async function buttonCheck({ routes = null, wait = 1300 } = {}) {
   const ROUTES = routes || ["#/", "#/learn/market?tab=overview", "#/learn/market?tab=search", "#/learn/market?tab=explore", "#/learn/market?tab=sources", "#/learn/market?tab=log", "#/settings", "#/settings/boards", "#/settings/sources", "#/settings/advanced",
-    "#/learn/needed", "#/learn/plan", "#/learn", "#/learn/skills", "#/learn/course/python?tab=overview", "#/learn/course/python?tab=lessons", "#/learn/course/python?tab=resources", "#/learn/course/python?tab=tests",
-    "#/learn/course/python/u1-l2", "#/learn/review", "#/learn/library", "#/jobs", "#/pipeline", "#/workflow", "#/profile", "#/ai", "#/data", "#/app", "#/help"];
+    "#/learn/needed", "#/learn/plan", "#/learn", "#/learn/skills", "#/learn/build", "#/learn/build/python", "#/learn/course/python?tab=overview", "#/learn/course/python?tab=lessons", "#/learn/course/python?tab=resources",
+    "#/learn/course/python?tab=tests", "#/learn/course/python?tab=tests&unit=0", "#/learn/course/python?tab=tests&exam=1", "#/learn/course/python?tab=projects", "#/learn/course/python?tab=notes",
+    "#/learn/course/python/u1-l2", "#/learn/test/python", "#/learn/review", "#/learn/library", "#/jobs", "#/pipeline", "#/studio/6", "#/workflow", "#/profile", "#/ai", "#/data", "#/app", "#/help"];
   // attributes that other listeners handle (forms, segmented controls, dialogs, tag inputs, page-level listeners)
   const OTHER = ["data-seg", "data-c", "data-x", "data-u", "data-dact", "data-mact", "data-st", "data-stop", "data-f", "data-fold", "data-clear", "data-tag", "data-tags", "data-rm", "data-add", "data-v", "data-tab", "data-sort", "data-page", "data-move", "data-del"];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -21,7 +22,7 @@ window.buttonCheck = async function buttonCheck({ routes = null, wait = 1300 } =
     const dead = [], small = [], cut = [], noname = [];
     for (const b of buttons) {
       const act = b.dataset.act;
-      const handledElsewhere = OTHER.some((a) => b.hasAttribute(a)) || b.type === "submit" || b.closest("form") || b.onclick || b.tagName === "A" || b.closest("label") || b.id;
+      const handledElsewhere = OTHER.some((a) => b.hasAttribute(a)) || b.type === "submit" || b.closest("form") || b.onclick || b.tagName === "A" || b.closest("label") || b.id || b.matches(".tip"); // a help tip opens on hover and focus
       if (act && !acts[act] && !handledElsewhere) dead.push(name(b));
       if (!act && !handledElsewhere && b.tagName === "BUTTON" && !b.disabled) dead.push(name(b) + " (no action)");
       const r = b.getBoundingClientRect(), pad = b.matches(".tip") ? 8 : 0; // .tip has a larger invisible tap area
