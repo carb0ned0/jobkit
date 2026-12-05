@@ -7,6 +7,8 @@ import { localAvailable, localToken } from "./ai/providers.js";
 
 const headers = () => ({ "Content-Type": "application/json", "X-JobKit-Token": localToken() });
 export const canSelfUpdate = () => localAvailable();
+// Apply a newer website version at start by itself: only when nothing would be lost, and once per version per tab.
+export const autoUpdateOk = ({ latest, mine, dirty, building, tried }) => !!latest && !!mine && latest !== mine && !dirty && !building && tried !== latest;
 
 // What the server says about GitHub: {git, available, current, latest, notes, blocked, error, how}. Null = no answer.
 export async function serverCheck(force = false, fetcher = fetch) {

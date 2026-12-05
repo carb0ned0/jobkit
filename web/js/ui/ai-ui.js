@@ -120,6 +120,7 @@ function refreshPill() {
   } else if (last && Date.now() - (last.finished || 0) < 90000) { cls += " idle"; text = last.status === "done" ? "✓ AI finished" : last.status === "failed" ? "AI task failed" : "AI stopped"; }
   if (!text) { pill.hidden = true; pillText = ""; return; }
   pill.hidden = false; pill.className = cls; pill.title = title;
+  pill.setAttribute("aria-label", `${text} (open AI activity)`); // the name starts with the words on the pill
   pill.setAttribute("aria-expanded", String(panelOpen));
   if (!pill.querySelector(".txt")) pill.innerHTML = '<span class="spin"></span><span class="txt"></span>';
   pill.querySelector(".spin").hidden = !spin;
@@ -277,7 +278,8 @@ const pasteDialog = ({ system, prompt, title, search, json, signal }) => new Pro
       catch { $("#paste-answer", box).focus(); toast("This browser did not let JobKit read the clipboard. Long-press the box and choose Paste.", "warn"); }
     }
     if (x === "ok") { const v = $("#paste-answer", box).value; if (!v.trim()) return toast("Paste the answer first.", "bad"); close(); resolve(v); }
-    if (x === "cancel" || x === "setup") { close(); reject(new Error("Cancelled.")); }
+    // closing the step pauses the work (a course build stops and can continue); it is not a failed answer
+    if (x === "cancel" || x === "setup") { close(); reject(Object.assign(new Error("You closed the copy-and-paste step."), { kind: "paused" })); }
   });
   signal?.addEventListener("abort", () => { if (box.isConnected) { close(); stopped(); } }, { once: true });
   box.querySelector(".chat-app")?.focus();
@@ -315,3 +317,46 @@ export function confirmCost(title, parts, what = "") {
   });
 }
 function notice(body, tone = "", ic = "info") { return html`<div class="notice ${tone}"><svg aria-hidden="true"><use href="#i-${ic}"/></svg><div>${body}</div></div>`; }
+// The check before a course build (learn/build-status.js preflightCheck): no AI, many copy-and-paste steps, a
+// connection that cannot answer now, or the demo AI. Resolves "go", "outline" (build only the outline), or
+// "cancel". Connecting an AI or switching connection here checks again.
+//   calls: AI calls the build needs; outline: true when "Build just the outline" makes sense.
+export async function preflight(calls, { outline = true, check } = {}) {
+  for (let round = 0; round < 3; round++) {
+    const p = check({ mode: ai.baseState(), calls, blocked: ai.blockedReason() });
+    if (!p) return "go";
+    const others = ai.connections().filter((c) => !c.active && c.ready && c.id !== "demo" && !health.unusable(c.id));
+    const pick = await new Promise((resolve) => {
+      const box = document.createElement("div");
+      box.className = "modal";
+      const b = (id, text, primary = false) => html`<button type="button" class="${primary ? "primary" : ""} wide-btn" data-c="${id}">${text}</button>`;
+      box.innerHTML = String(html`<div class="modal-box" role="dialog" aria-modal="true" aria-label="${p.title}">
+        <div class="spread mb"><h2>${p.title}</h2><button type="button" class="ghost icon" data-c="cancel" aria-label="Close">✕</button></div>
+        <p>${p.text}</p>
+        ${p.kind === "paste" ? html`<p class="small faint">Closing a copy-and-paste step pauses the build; Continue goes on from there.</p>` : ""}
+        <div class="stack mt preflight-choices">
+          ${p.kind === "demo" ? b("go", "Build samples with the demo AI", true) : ""}
+          ${p.kind === "blocked" ? others.slice(0, 2).map((c, i) => b(`use:${c.id}`, `Use ${c.name}`, i === 0)) : ""}
+          ${p.kind !== "demo" ? b("connect", p.kind === "blocked" ? "Open the AI page" : "Connect free Gemini (about 2 minutes)", p.kind !== "blocked" || !others.length) : ""}
+          ${p.kind === "paste" ? b("go", "Copy and paste anyway") : ""}
+          ${p.kind === "paste" && outline ? b("outline", "Build just the outline now (1 prompt)") : ""}
+          ${p.kind === "blocked" ? b("go", "Try anyway") : ""}
+          ${p.kind === "off" || p.kind === "paste" ? b("demo", "Try it with the demo AI") : ""}
+          ${b("cancel", "Not now")}
+        </div></div>`);
+      document.body.append(box);
+      const done = (v) => { box.remove(); resolve(v); };
+      box.addEventListener("click", (e) => { const c = e.target.closest("[data-c]")?.dataset.c; if (c) done(c); else if (e.target === box) done("cancel"); });
+      box.addEventListener("keydown", (e) => { if (e.key === "Escape") done("cancel"); });
+      box.querySelector(".primary, [data-c]")?.focus();
+    });
+    if (pick === "go" || pick === "outline" || pick === "cancel") return pick;
+    if (pick === "demo") { await ai.setActive("demo"); refreshChip(); return "go"; }
+    if (pick.startsWith("use:")) { await ai.setActive(pick.slice(4)); refreshChip(); continue; }
+    if (pick === "connect") {
+      if (p.kind === "blocked") { location.hash = "#/ai"; return "cancel"; }
+      await openConnect({ start: "gemini" }); refreshChip();
+    }
+  }
+  return "cancel";
+}

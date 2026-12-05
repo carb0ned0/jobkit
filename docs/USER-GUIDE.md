@@ -164,12 +164,21 @@ your computer (`python3 -m jobkit serve`), it fetches them for you.
 3. **Build my course: the course builder.** One page builds a whole course in one go, start to end, or
    only the parts you choose. Open it with **Build my course** on a skill, or **Build several courses**
    on the Courses page and the Learning plan.
-   - **What to build:** **Everything** (the outline, every lesson, practice sets, pre-checks, unit tests,
-     the placement test, a final exam, project guides, a cheat sheet with a glossary, and interview
-     questions), **Just the outline**, **Modules and lessons**, **Practice sets**, **Test sets**, or
-     **Choose parts** to tick single parts. Each part shows how much of it is already written.
-   - **Options** (kept for next time, all folded under clear headings): where the course starts (your
-     level, from zero, or a stage you choose) and ends (job-ready or advanced); lessons per unit, lesson
+   - **Three short steps.** On a phone you see one step at a time (**Step 1 of 3**, with **Back** and
+     **Next** at the bottom); on a tablet the three steps are stacked; on a computer the first two are on
+     the left and **Check and build** stays in view on the right.
+   - **1. What to build:** **Everything** (recommended: the outline, every lesson, practice sets,
+     pre-checks, unit tests, the placement test, a final exam, project guides, a cheat sheet with a
+     glossary, and interview questions), **Just the outline**, **Modules and lessons**, or **Choose
+     parts…**, which opens every part in a sheet, grouped (Structure, Practice, Tests, Extras), with quick
+     picks for **Practice sets** and **Test sets**. Each part shows how much of it is already written.
+   - **2. Your level:** where the course starts (your level, from zero, or a stage you choose) and where
+     it ends (job-ready or advanced), and your answers about you.
+   - **3. Check and build:** the plan in one line (the course, what is built, AI calls and minutes, or
+     the number of prompts to copy), the AI that writes it (**Change** opens the AI page), **Fine-tune**
+     and **Build**.
+   - **Fine-tune** (a sheet; kept for next time; each heading says **Default** or what you changed, and
+     **Back to the defaults** resets them): lessons per unit, lesson
      length, how deep the explanations go, recall questions per lesson, and short reviews of earlier
      lessons; exercises per lesson, the kind of practice (Python, SQL or written answers) and the
      difficulty; questions per unit test and in the final exam, the pass mark (70, 80 or 90%), how many
@@ -181,18 +190,31 @@ your computer (`python3 -m jobkit serve`), it fetches them for you.
      chosen parts again, keeping the screen on, and a notification when it is done.
    - **Several courses at once:** tick the courses (the ones your target jobs need come first). They
      are built one after another, each with its own line in Activity.
-   - The bar at the bottom always shows the estimate (AI calls and minutes) and **Build**. Before the
-     first build of a course, a few questions written for this skill: your goal, what you know (with
-     three quick checks), your time, how you like to learn, and a project you want. Then the estimate
-     to confirm.
+   - **The check before Build.** Before anything starts, JobKit checks the AI. With no AI connected and
+     more than three prompts to copy, a sheet says how many and offers **Connect free Gemini (about 2
+     minutes)**, **Copy and paste anyway**, **Build just the outline now (1 prompt)** or **Try it with the
+     demo AI**. If the connection in use cannot answer now (its limit is used up, its key was refused,
+     you are offline), it says so and offers your other connections instead of failing on the first
+     part. With the demo AI it says that the parts are samples. Then, before the first build of a course,
+     a few questions written for this skill (your goal, what you know with three quick checks, your
+     time, how you like to learn, a project you want), and the estimate to confirm.
    - **While it builds** you can use the rest of the app (keep the tab open). Each part is saved as soon
      as it is written, so you can start the first lessons at once. The builder shows each course with
      its progress, what is being written now, and what could not be written (with the reason), with
      **Stop** and **Skip this course**; afterwards **Build what is still missing** retries only what is
      missing. A part that fails is skipped (or the build stops, if you chose that); three failures in a
-     row stop it. If the tab was closed, open the builder again and press **Continue it**.
+     row stop it. A request that gets no answer for 5 minutes is stopped and tried once more at the end.
+   - **Why it stopped.** When a build stops, a card says why in plain words (**Stopped by you**, **Paused:
+     copy and paste**, **The AI's free limit is used up**, **Too many requests for now**, **The AI key was
+     refused**, **No connection**, **The AI took too long to answer**, **The page was closed while
+     building**…), what the AI service itself said, what to do, and when it happened, with **Continue**,
+     **Use** another connection, **Open the AI page** and **Show what could not be written**. The reason
+     is saved with the course: the card is still there after a reload, on the builder and on the course
+     page, and the message at the end (and the notification) names every course that stopped and why.
    - Without a connected AI, each part becomes a prompt you copy into a chat app and paste back, one at
-     a time. **Build from the catalog** (no AI) still makes a free course outline from the vetted catalog.
+     a time. Closing a copy-and-paste step **pauses** the build (no more steps open); **Continue** goes on
+     from that part, and parts already pasted are kept. **Build from the catalog** (no AI) still makes a
+     free course outline from the vetted catalog.
    - The outline: each unit has goals ("you can …"), a 3-question **pre-check** (all right: you may skip
      ahead), lessons, a **unit test** and a **Prove it** project. When a skill has few resources,
      JobKit first collects public ones (Wikipedia, Stack Overflow, papers, articles).
@@ -259,7 +281,8 @@ steps, press **Save and test**. The tested connection is used at once. You can s
 for **ChatGPT**, **Claude**, **Gemini**, **Perplexity** and **Copilot**. One tap copies the prompt and opens
 the app or site; ChatGPT, Claude and Perplexity open with the prompt already typed when it is short
 enough. Send it, copy the answer, come back and press **Paste the answer** (or share the answer to the
-installed JobKit on Android), then **Use this answer**. The app you used last comes first.
+installed JobKit on Android), then **Use this answer**. The app you used last comes first. Closing the
+step stops that task; in the course builder it pauses the build, and **Continue** goes on from there.
 
 **Use JobKit from your AI tools (MCP).** Claude Code, Gemini CLI, Codex, Claude Desktop, Cursor and other
 apps that take MCP servers can work with your JobKit data: search your jobs, read one, add a job, change
@@ -369,8 +392,10 @@ that take MCP servers, `python3 -m jobkit mcp` gives them tools instead (section
 
 ## 11. Updates
 
-**On the website** you get a new version the next time you open the page. If the page is open, a box
-says **Version x.y.z is ready**: press **Update now**.
+**On the website** a new version is installed by itself when you open JobKit, if nothing would be lost
+(no unsaved changes and no course being built): the page reloads once and shows **Updated to version
+x.y.z** with what is new. Otherwise, or while the page stays open, a box says **Version x.y.z is ready**:
+press **Update now**. The version you run is at the bottom of **More** (phones) and of the menu.
 
 **On your computer** (a copy made with `git clone`): JobKit checks GitHub by itself (at most every 30
 minutes). When there is a new version, a box says **Version x.y.z is ready**. Press **Update now**:

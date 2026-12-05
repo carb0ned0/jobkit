@@ -71,7 +71,7 @@ export function openMore() {
   const wrap = document.createElement("div");
   wrap.className = "modal more-modal"; wrap.id = "more-sheet";
   const tiles = groups(nav).map((g) => `<section class="more-group">${g.title ? `<h3>${g.title}</h3>` : ""}<div class="more-grid">${g.links.map((l) => `<a href="${l.href}" class="more-tile${l.on ? " on" : ""}" data-area="${l.area}"${l.on ? ' aria-current="page"' : ""}><span class="ic"><svg aria-hidden="true"><use href="${l.icon}"/></svg></span><span class="lbl">${l.label}</span></a>`).join("")}</div></section>`).join("");
-  wrap.innerHTML = `<div class="modal-box more-box" role="dialog" aria-modal="true" aria-labelledby="more-title"><div class="spread mb"><h2 id="more-title">All pages</h2><button type="button" class="ghost icon" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>${tiles}<div class="more-extra" id="more-extra"></div></div>`;
+  wrap.innerHTML = `<div class="modal-box more-box" role="dialog" aria-modal="true" aria-labelledby="more-title"><div class="spread mb"><h2 id="more-title">All pages</h2><button type="button" class="ghost icon" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>${tiles}<div class="more-extra" id="more-extra"></div><p class="faint small more-ver">JobKit ${document.documentElement.dataset.version || ""}</p></div>`;
   document.body.append(wrap);
   btn?.setAttribute("aria-expanded", "true");
   const done = () => closeMore(opener);

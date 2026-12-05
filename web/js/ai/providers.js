@@ -2,7 +2,7 @@
 // Every answer and every error updates the live AI status (health.js), with the provider's exact words.
 import * as state from "../state.js";
 import * as health from "./health.js";
-import { AIError, parseGemini, parseAnthropic, parseOpenAI, network, retryable, switchable } from "./errors.js";
+import { AIError, parseGemini, parseAnthropic, parseOpenAI, network, retryable, switchable, withTimeout, timedOut } from "./errors.js";
 import * as usage from "./usage.js";
 
 const ANTHROPIC_SDK = "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.7.0/+esm";
@@ -203,8 +203,9 @@ const wait = (sec, signal) => new Promise((res, rej) => { const t = setTimeout(r
 
 async function request(url, body, headers, signal, parse, model) {
   let r;
-  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body), signal }); }
-  catch (e) { throw network(e); }
+  const t = withTimeout(signal);
+  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body), signal: t.signal }); }
+  catch (e) { throw t.timedOut() ? timedOut() : network(e); }
   const data = await r.json().catch(() => ({}));
   if (r.ok) return data;
   throw parse(r.status, data, r.headers, model);
@@ -234,16 +235,20 @@ async function askAnthropic(s, model, system, prompt, search, maxTokens, signal)
   if (effort) params.output_config = { effort };
   if (system) params.system = system;
   if (search) params.tools = [{ type: "web_search_20260209", name: "web_search", max_uses: 6 }, { type: "web_fetch_20260209", name: "web_fetch", max_uses: 4 }];
+  let timer = null;
   const response = await withRetry(async function call() {
     try {
       let res;
+      const t = withTimeout(signal);
+      timer = t;
       for (let turn = 0; turn < 6; turn++) {
-        res = await client.messages.stream(params, { signal }).finalMessage();
+        res = await client.messages.stream(params, { signal: t.signal }).finalMessage();
         if (res.stop_reason !== "pause_turn") break;
         params.messages = [...params.messages, { role: "assistant", content: res.content }];
       }
       return res;
     } catch (e) {
+      if (timer?.timedOut()) throw timedOut("anthropic");
       if (e?.name === "AbortError" || signal?.aborted) throw new AIError("Stopped.", { kind: "stopped" });
       if (e?.status === 400 && params.output_config && /effort|output_config/i.test(JSON.stringify(e.error || e.message || ""))) { delete params.output_config; note(`${model} does not take an effort setting; asked again without it`, signal); return call(); }
       if (e?.status) throw parseAnthropic(e.status, e.error, e.headers, model);

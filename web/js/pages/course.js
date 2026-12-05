@@ -6,7 +6,8 @@
 import * as state from "../state.js";
 import { $, S, html, raw, api, put, setMain, setHTML, on, toast, fail, withBusy, when, icon, pct, plural, listen } from "../ui/dom.js";
 import { badge, bar, empty, ring, card, pageHead, notice, openModal, md, segmented, tip, iconTitle } from "../ui/components.js";
-import { needAI, aiMode, confirmCost } from "../ui/ai-ui.js";
+import { needAI, aiMode, confirmCost, preflight, openStatus } from "../ui/ai-ui.js";
+import * as why from "../learn/build-status.js";
 import * as ai from "../ai/providers.js";
 import * as features from "../ai/features.js";
 import * as memory from "../ai/memory.js";
@@ -77,7 +78,8 @@ export async function viewCourse(id) {
     const todo = builder.plan(c, builder.PART_IDS, { redo: false }), half = !!(c.build && !c.build.finished);
     if (!todo.length) return html`<section class="card accent" data-area="learn"><div class="spread"><div><h2>${icon("layers")} The whole course is ready</h2><p class="muted mt">Every lesson, practice set, test, project guide and note is written. It works offline in this browser, and from your data folder.</p></div>${badge("available offline", "good")}</div><div class="row mt"><a class="btn small ghost" href="#/learn/build/${id}">Write parts again</a></div></section>`;
     return html`<section class="card accent" data-area="learn"><h2>${icon("layers")} ${half ? "Finish building the course" : "Build the rest of the course"}</h2>
-      <p class="muted mt">${plural(todo.length, "part")} not written yet: ${todoText(todo)}. Build them in one go and the course also works offline${half ? ". The last build stopped before the end: it goes on where it stopped" : ""}.</p>
+      <p class="muted mt">${plural(todo.length, "part")} not written yet: ${todoText(todo)}. Build them in one go and the course also works offline.</p>
+      ${half ? raw(why.whyCard(builder.stopOf(c, id) || { kind: "", why: "The last build stopped before the end. Continue goes on where it stopped." }, { failed: c.build.failed || [], canContinue: false, others: ai.connections().filter((x) => !x.active && x.ready && x.id !== "demo").map((x) => x.name) })) : ""}
       <div class="row mt"><button class="primary" data-act="buildall">${icon("play")} ${half ? "Continue building" : "Build everything that is missing"}</button><a class="btn" href="#/learn/build/${id}">Choose what to build</a></div></section>`;
   };
 
@@ -184,12 +186,14 @@ export async function viewCourse(id) {
       <label class="check"><input type="radio" name="how" value="ai" checked> <span>Design it again with AI, in the course builder (the course you have stays until the new outline is ready)</span></label><label class="check"><input type="radio" name="how" value="catalog"> <span>Build from the catalog (no AI)</span></label>`,
       async (f) => { if (f.how === "catalog") await buildCatalog(); else location.hash = `#/learn/build/${id}?redo=outline`; }, "Rebuild"),
     tutor: () => tutorModal(s, c),
+    whyswitch: () => openStatus(),
     proof: (el) => proofModal(id, s, c, Number(el.dataset.u), save, reload),
     buildall: async () => {
       if (builder.running()) { location.hash = `#/learn/build/${id}`; return toast("Another build is running. Its progress is on the builder page.", "bad"); }
-      if (!needAI()) return;
       const o = opts(), todo = builder.plan(c, builder.PART_IDS, o), e = builder.estimate(c, builder.PART_IDS, o, d);
       if (!todo.length) return toast("Nothing is missing.");
+      if ((await preflight(e.calls, { outline: false, check: why.preflightCheck })) === "cancel") return reload();
+      if (!needAI()) return;
       if (!(await confirmCost(`Build the rest of the course: ${s.name}`, e.parts, `${todoText(todo)}. Each part is saved as soon as it is written; you can stop at any time and continue later.`))) return;
       builder.run([{ skill: s, data: d }], o, { parts: builder.PART_IDS, resume: !!(c.build && !c.build.finished), onFinish: (b, text) => toast(text, b.queue.some((q) => q.failed.length || q.state === "stopped") ? "" : "good") }).catch(fail);
       reload();

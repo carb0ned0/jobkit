@@ -36,7 +36,7 @@ export function parseGemini(status, data, headers, model = "") {
   const quota = details.find((d) => /QuotaFailure/.test(d["@type"] || ""));
   const retry = details.find((d) => /RetryInfo/.test(d["@type"] || ""));
   const quotaIds = (quota?.violations || []).map((v) => v.quotaId || v.quotaMetric || "").join(" ");
-  const daily = /PerDay/i.test(quotaIds);
+  const daily = /PerDay/i.test(quotaIds) || /\b(per day|daily)\b/i.test(err.message || "");
   const code = err.status || "";
   let kind = "other";
   if (status === 429 || code === "RESOURCE_EXHAUSTED") kind = "limited";
@@ -70,6 +70,16 @@ export function parseOpenAI(status, data, headers, model = "", provider = "opena
   return e;
 }
 
+// A request that got no answer in time: "busy", so a course build tries the part again at the end.
+export const TIMEOUT_SEC = 300;
+export const timedOut = (provider = "") => new AIError(`No answer after ${TIMEOUT_SEC / 60} minutes. The AI service may be busy or the answer very long; it is tried again.`, { kind: "busy", timeout: true, provider, providerMessage: `no answer within ${TIMEOUT_SEC} s` });
+// The caller's stop signal plus a time limit. timedOut() says whether the time limit fired.
+export function withTimeout(signal, sec = TIMEOUT_SEC) {
+  if (typeof AbortSignal === "undefined" || !AbortSignal.timeout) return { signal, timedOut: () => false };
+  const t = AbortSignal.timeout(sec * 1000);
+  const both = signal && AbortSignal.any ? AbortSignal.any([signal, t]) : signal || t;
+  return { signal: both, timedOut: () => t.aborted && !signal?.aborted };
+}
 export function network(error, provider = "") {
   if (error?.name === "AbortError") return new AIError("Stopped.", { kind: "stopped", provider });
   const off = typeof navigator !== "undefined" && navigator.onLine === false;
@@ -78,6 +88,6 @@ export function network(error, provider = "") {
   return e;
 }
 // Should we wait and retry the same model?
-export const retryable = (e, attempt) => (e.kind === "busy" && attempt < 2) || (e.kind === "limited" && !e.daily && attempt < 1 && (e.retryAfter == null || e.retryAfter <= 30));
+export const retryable = (e, attempt) => (e.kind === "busy" && !e.timeout && attempt < 2) || (e.kind === "limited" && !e.daily && attempt < 1 && (e.retryAfter == null || e.retryAfter <= 30));
 // Should we move to a fallback model?
 export const switchable = (e) => e.kind === "busy" || e.kind === "missing" || e.kind === "limited";

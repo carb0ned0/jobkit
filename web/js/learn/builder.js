@@ -327,9 +327,16 @@ const emit = () => { for (const fn of subs) { try { fn(live); } catch { /* a pag
 const newId = () => `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 // The AI's answer will not come (not connected, data not shared, key refused, quota used up and the dialog
 // cancelled): the build stops instead of failing every part one by one.
-const STOP_KINDS = new Set(["setup", "share", "limited", "invalid", "missing", "local"]);
+// "paused": you closed a copy-and-paste step; the build stops there and Continue goes on from that part.
+const STOP_KINDS = new Set(["setup", "share", "limited", "invalid", "missing", "local", "paused"]);
 const AGAIN_KINDS = new Set(["offline", "busy"]); // tried once more at the end of the course
 const errorOf = (message, kind) => Object.assign(new Error(message), { kind });
+// A terminal AI tool that ran out of time is like a busy service: try that part again, do not stop everything.
+const tryAgain = (e) => AGAIN_KINDS.has(e.kind) || (e.kind === "local" && /took longer than/i.test(e.message || ""));
+export const PAUSED_TEXT = "You closed the copy-and-paste step, so the build paused. Parts already pasted are kept; Continue goes on from there.";
+// Why a build stopped, kept with the course and in learning.builder.last so the reason survives a reload.
+//   {why, kind, provider, at}: plain words, the error's kind, the AI service's own words (if any), when.
+const stopRecord = (why, e = null) => ({ why: String(why || "").slice(0, 400), kind: e?.kind || "", provider: String(e?.providerMessage || "").slice(0, 300), at: new Date().toISOString() });
 
 // The last choices in the builder (preset, parts, options) and the courses still waiting, kept in learning.builder.
 export const lastChoice = () => normalizeUser(state.get("learning")).builder || {};
@@ -350,10 +357,12 @@ export async function run(jobs, opts = {}, { parts = PART_IDS, resume = false, g
   if (ai.isPaste?.()) o.workers = 1; // copy and paste: one prompt at a time
   live = { id: newId(), running: true, stopping: false, parts: want, opts: o, started: Date.now(), finished: null, index: 0,
     queue: jobs.map((j) => ({ id: j.skill.id, name: j.skill.name, state: "waiting", done: 0, total: 0, failed: [], items: [], now: [], note: "" })) };
-  await saveChoice({ queue: jobs.map((j) => j.skill.id) });
   emit();
   awake(o.awake);
+  let crash = null;
   try {
+    // "live" marks a build in progress: if the page closes before the end, the next visit says so
+    await saveChoice({ queue: jobs.map((j) => j.skill.id), live: { id: live.id, started: new Date().toISOString(), names: jobs.map((j) => j.skill.name) } });
     for (const [i, job] of jobs.entries()) {
       if (live.stopping) break;
       live.index = i;
@@ -361,12 +370,22 @@ export async function run(jobs, opts = {}, { parts = PART_IDS, resume = false, g
       // a stopped course stays in the queue (to continue later); a built or skipped one leaves it
       await saveChoice({ queue: jobs.slice(live.queue[i].state === "stopped" ? i : i + 1).map((j) => j.skill.id) });
     }
+  } catch (e) {
+    crash = e;
+    throw e;
   } finally {
-    for (const q of live.queue) if (q.state === "waiting") q.state = "not started";
+    for (const q of live.queue) {
+      if (q.state === "waiting") q.state = "not started";
+      if (q.state === "running") { // something broke inside the build itself: never leave a course "building"
+        q.state = "stopped"; q.note = `The build stopped because of an error inside JobKit: ${crash?.message || "unknown"}`; q.stop = stopRecord(q.note, crash);
+        try { q.handle?.fail?.(errorOf(q.note, "other")); } catch { /* already ended */ }
+      }
+    }
     live.running = false; live.finished = Date.now();
     awake(false);
     const text = summary(live);
     if (o.notify) notify(text);
+    await saveChoice({ live: null, last: report(live) }).catch(() => {});
     if (!live.stopping) await saveChoice({ queue: [] }).catch(() => {});
     emit();
     try { onFinish?.(live, text); } catch { /* the page is gone */ }
@@ -378,7 +397,7 @@ async function buildCourse(job, q, want, o, g, resume) {
   const { skill, data } = job, id = skill.id;
   const lang = o.lang === "auto" ? course.practiceLang(id) : o.lang;
   const task = agent.begin(`Build the course: ${skill.name}`, `course:${id}`);
-  Object.assign(q, { task: task.id, state: "running", started: Date.now() });
+  Object.assign(q, { task: task.id, handle: task, state: "running", started: Date.now() });
   let c = course.get(id);
   const prev = resume && c?.build?.id ? c.build : null;
   const done = new Set(prev?.done || []);
@@ -407,9 +426,10 @@ async function buildCourse(job, q, want, o, g, resume) {
       task.step(`Outline ready: ${c.units.length} units, ${course.lessons(c).length} lessons`);
     } catch (e) {
       setItem(it, task.stopped ? "waiting" : "failed", e.message);
-      if (!task.stopped) q.failed.push({ key: it.key, label: label(it), error: e.message });
+      if (!task.stopped && e.kind !== "paused") q.failed.push({ key: it.key, label: label(it), error: e.message });
       q.now = [];
-      return endCourse(task, q, c, build, task.stopped ? "" : `Could not design the course: ${e.message}`, STOP_KINDS.has(e.kind));
+      const why = task.stopped ? "" : e.kind === "paused" ? PAUSED_TEXT : `Could not design the course: ${e.message}`;
+      return endCourse(task, q, c, build, why, STOP_KINDS.has(e.kind), false, e);
     } finally { q.now = []; emit(); }
     items = plan(c, want, o, done);
   }
@@ -421,7 +441,7 @@ async function buildCourse(job, q, want, o, g, resume) {
 
   // 2. The other parts, o.workers at a time. Each result goes into the course as read after the AI answered.
   const todo = [...items];
-  let streak = 0, gone = false;
+  let streak = 0, gone = false, stopErr = null;
   const worker = async () => {
     while (todo.length && !task.stopped && !stopWhy && !gone) {
       const it = todo.shift(), name = label(it);
@@ -445,46 +465,68 @@ async function buildCourse(job, q, want, o, g, resume) {
         await course.save(id, ref);
         setItem(it, "done"); q.done++; streak = 0;
       } catch (e) {
-        if (e.kind === "gone") { gone = true; stopWhy = e.message; setItem(it, "waiting"); }
+        if (e.kind === "gone") { gone = true; stopWhy = e.message; stopErr = e; setItem(it, "waiting"); }
         else if (task.stopped || e.kind === "stopped") setItem(it, "waiting");
-        else if (AGAIN_KINDS.has(e.kind) && !it.again) { it.again = true; todo.push(it); setItem(it, "waiting"); task.step(`${name}: ${e.message} It is tried again at the end.`); }
+        else if (e.kind === "paused") { setItem(it, "waiting"); stopWhy = PAUSED_TEXT; stopErr = e; live.stopping = true; task.step(PAUSED_TEXT); }
+        else if (tryAgain(e) && !it.again) { it.again = true; todo.push(it); setItem(it, "waiting"); task.step(`${name}: ${e.message} It is tried again at the end.`); }
         else {
-          setItem(it, "failed", e.message); q.failed.push({ key: it.key, label: name, error: e.message }); streak++;
+          setItem(it, "failed", e.message); q.failed.push({ key: it.key, label: name, error: e.message, kind: e.kind || "", provider: String(e.providerMessage || "").slice(0, 300) }); streak++;
           task.step(`Could not write ${name}: ${e.message}`);
-          if (STOP_KINDS.has(e.kind)) { stopWhy = e.message; live.stopping = true; }
-          else if (o.onFail === "stop") stopWhy = `Stopped because a part failed: ${e.message}`;
-          else if (streak >= 3) { stopWhy = `Stopped: 3 parts in a row could not be written (${e.message})`; live.stopping = true; }
+          if (STOP_KINDS.has(e.kind) && !tryAgain(e)) { stopWhy = e.message; stopErr = e; live.stopping = true; }
+          else if (o.onFail === "stop") { stopWhy = `Stopped because a part failed: ${e.message}`; stopErr = e; }
+          else if (streak >= 3) { stopWhy = `Stopped: 3 parts in a row could not be written. The last reason: ${e.message}`; stopErr = e; live.stopping = true; }
         }
       } finally { const i = q.now.indexOf(name); if (i >= 0) q.now.splice(i, 1); emit(); }
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(o.workers, todo.length)) }, worker));
   if (o.onFail === "stop" && stopWhy && !gone) live.stopping = true;
-  return endCourse(task, q, course.get(id) === ref ? ref : null, build, stopWhy, false, !todo.length && !task.stopped && !stopWhy);
+  return endCourse(task, q, course.get(id) === ref ? ref : null, build, stopWhy, false, !todo.length && !task.stopped && !stopWhy, stopErr);
 }
 
-async function endCourse(task, q, c, build, why, fatal, finished = false) {
+async function endCourse(task, q, c, build, why, fatal, finished = false, err = null) {
   if (fatal) live.stopping = true;
   if (task.stopped && !q.skipped) live.stopping = true; // "Stop" in the Activity panel stops the whole build
   const failed = q.failed.length;
   q.state = task.stopped ? (q.skipped ? "skipped" : "stopped") : why ? "stopped" : failed ? "partly built" : "built";
   q.note = why || (task.stopped ? (q.skipped ? "Skipped by you." : "Stopped by you.") : "");
+  q.stop = q.state === "stopped" || q.state === "skipped" ? stopRecord(q.note, task.stopped ? { kind: "you" } : err) : null;
   q.finished = Date.now();
-  if (c) { c.build = { ...build, done: [...(c.build?.id === build.id ? c.build.done : build.done)], failed: q.failed, finished: finished ? new Date().toISOString() : null }; await course.save(q.id, c).catch(() => {}); }
+  if (c) { c.build = { ...build, done: [...(c.build?.id === build.id ? c.build.done : build.done)], failed: q.failed.slice(-20), stop: q.stop, finished: finished ? new Date().toISOString() : null }; await course.save(q.id, c).catch(() => {}); }
   if (task.stopped) task.fail(errorOf("Stopped.", "stopped"));
   else if (why) task.fail(errorOf(`${why} (${q.done} of ${q.total} parts built)`, "other"));
   else task.done(failed ? `Built ${q.done} of ${q.total} parts; ${failed} could not be written` : q.total ? `Built all ${q.total} parts` : "Nothing was missing");
   emit();
 }
 
-// One line about the whole build, for the toast and the notification.
+// One line about the whole build, for the toast and the notification: what was built, and for every course
+// that stopped, why (in plain words).
 export function summary(b = live) {
   if (!b) return "";
   const built = b.queue.filter((q) => q.state === "built" || q.state === "partly built"), failed = b.queue.reduce((n, q) => n + q.failed.length, 0);
   const names = built.map((q) => q.name);
-  if (!built.length) return b.queue.some((q) => q.state === "stopped" || q.state === "skipped") ? "The course build was stopped." : "No course was built.";
-  return `${names.length === 1 ? `Course built: ${names[0]}` : `${names.length} courses built: ${names.join(", ")}`}${failed ? ` (${failed} ${failed === 1 ? "part" : "parts"} could not be written; build again to retry them)` : ""}.`;
+  const stopped = b.queue.filter((q) => q.state === "stopped");
+  const why = stopped.map((q) => (q.stop?.kind === "you" ? `${q.name} was stopped by you.` : `${q.name} stopped: ${q.note || "no reason was given."}`)).join(" ");
+  if (!built.length) return why || (b.queue.some((q) => q.state === "skipped") ? "The course build was stopped." : "No course was built.");
+  const done = `${names.length === 1 ? `Course built: ${names[0]}` : `${names.length} courses built: ${names.join(", ")}`}${failed ? ` (${failed} ${failed === 1 ? "part" : "parts"} could not be written; build again to retry them)` : ""}.`;
+  return why ? `${done} ${why}` : done;
 }
+// What the last build did, saved so a reload, the course page and the build page can say why it stopped.
+export function report(b = live) {
+  if (!b) return null;
+  return { id: b.id, finished: new Date(b.finished || Date.now()).toISOString(), summary: summary(b),
+    queue: b.queue.map((q) => ({ id: q.id, name: q.name, state: q.state, note: q.note || "", stop: q.stop || null, done: q.done, total: q.total, failed: q.failed.slice(-20) })) };
+}
+// The saved report of the last build (or null), and a build the page was closed in the middle of.
+export const lastReport = () => lastChoice().last || null;
+export const cutOff = () => (!running() && lastChoice().live) || null;
+// Why the last build of this course stopped, from the course itself or the last report: {why, kind, provider, at} or null.
+export function stopOf(c, skillId = "") {
+  if (c?.build?.stop && !c.build.finished) return c.build.stop;
+  const q = lastReport()?.queue.find((x) => x.id === skillId);
+  return q?.stop && q.state === "stopped" ? q.stop : null;
+}
+if (typeof addEventListener !== "undefined") addEventListener("beforeunload", (e) => { if (live?.running) { e.preventDefault(); e.returnValue = ""; } });
 
 // ------------------------------------------------------------ while a build runs (browser only, all optional)
 let lock = null;

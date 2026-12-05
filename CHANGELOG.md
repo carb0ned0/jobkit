@@ -2,6 +2,15 @@
 
 Newest first. Each version also shows inside the app ("What's new") after it updates.
 
+## 5.5.0 (2026-12-05)
+
+- The course builder in three short steps: **What to build**, **Your level**, **Check and build**. On a phone one step at a time with **Back** and **Next**, on a tablet stacked, on a computer two columns with the plan and **Build** always in view. The many options moved into **Fine-tune** (each heading says what you changed) and **Choose parts…**, both sheets you pull down to close.
+- A check before Build: with no AI connected it says how many prompts a course needs and offers free Gemini in two minutes, copy and paste anyway, just the outline, or the demo AI. A connection that cannot answer now (limit used up, key refused, offline) is named before the build starts, with your other connections.
+- When a build stops, it says why: one card with the reason in plain words, what the AI service said, what to do, and **Continue**. It is saved with the course, so it is still there after a reload and on the course page, and the message at the end names every course that stopped.
+- Copy and paste: closing a step now pauses the build (and Continue goes on from there) instead of opening the next prompt and ending with “3 parts in a row could not be written”.
+- No more silent waits: an AI request with no answer after 5 minutes stops and is tried again at the end. A busy AI tool on your computer no longer stops the whole build. Gemini's daily limit is recognised more reliably.
+- The website updates itself when you open it (if nothing would be lost) and shows what is new; the version is at the bottom of More.
+
 ## 5.4.0 (2026-12-04)
 
 - An app on every screen: on phones a bottom bar with labels, large page titles that move into the top bar as you scroll, a back button on inner pages, and dialogs as bottom sheets you pull down to close. **More** shows every page as a grid. Tablets and small windows get a rail, computers the full menu. The layout follows the window size, so a tablet on its side or a narrow window gets what fits.

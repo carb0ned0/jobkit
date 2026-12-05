@@ -21,7 +21,19 @@ accessibility standard), written here in our own words. The code is in `web/app.
 - **Long text never freezes a page.** Markdown is read in linear time (no pattern that backtracks on a
   long line): a 50,000-letter AI answer renders in milliseconds, on one line or many.
 - **The main action stays in reach on a phone.** A long form keeps its result and main button in a bar
-  at the bottom (the course builder's estimate and **Build**), above the bottom menu and the safe area.
+  at the bottom, above the bottom menu and the safe area.
+- **A long form becomes short steps.** The course builder is three steps (what to build, your level,
+  check and build) with sensible defaults; everything else is in sheets (**Choose parts…**,
+  **Fine-tune**, native `<dialog>`s inside the form, bottom sheets on phones). Under 600 px one step shows
+  at a time with **Step n of 3**, a thin progress bar and **Back** / **Next** / **Build** in the bottom
+  bar; 600 to 1023 px the steps stack with the estimate and **Build** in the bar; from 1024 px two
+  columns, with **Check and build** kept in view on the right. About 10 controls on first load on a
+  phone instead of 30.
+- **A stop always says why.** Every way a long AI job can end (you, a closed copy-and-paste step, a
+  limit, a refused key, no answer for 5 minutes, a crash, a closed tab) is saved as `{why, kind,
+  provider, at}` with the course and in the last build's report, and drawn by one card
+  (`learn/build-status.js`) on the builder and the course page. Problems that are known before a build
+  starts (no AI, many prompts to copy, a connection that cannot answer) are caught by a check first.
 - **Checked, not hoped.** `scripts/layout_check.js` visits every page and reports sideways scrolling,
   anything past the right edge (in the page and in the top bar) and overlapping text (a bar that stays
   in view is checked only against itself). `layoutCheck({ stress: true })` first makes every text very

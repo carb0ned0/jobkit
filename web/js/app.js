@@ -156,7 +156,10 @@ export function showWhatsNew(v, justUpdated = false) {
 }
 let updateShown = false;
 let updateBar = null;
-export async function checkForUpdate(force = false) {
+// At start (auto), a newer version on the website is applied at once when nothing would be lost: no unsaved
+// changes and no course being built. A flag in this tab's session keeps it to one try per version (no reload loop);
+// after the reload the "Updated to version …" box says what is new.
+export async function checkForUpdate(force = false, { auto = false } = {}) {
   if (!force && (updateShown || (state.get("meta") || {}).update_check === false)) return null;
   const mine = state.DATA.version?.version;
   // JobKit on your computer, cloned from GitHub: the server checks GitHub and can install the update.
@@ -169,6 +172,16 @@ export async function checkForUpdate(force = false) {
   }
   const latest = await state.latestVersion();
   if (!latest?.version || !mine || latest.version === mine) return latest;
+  if (auto) {
+    let tried = null; try { tried = sessionStorage.getItem("jobkit-auto-update"); } catch { /* storage off */ }
+    const building = (await import("./learn/builder.js")).running();
+    if (updates.autoUpdateOk({ latest: latest.version, mine, dirty: S.dirty, building, tried })) {
+      try { sessionStorage.setItem("jobkit-auto-update", latest.version); } catch { /* storage off */ }
+      toast(`Updating to version ${latest.version}…`);
+      await refreshAndReload(null);
+      return latest;
+    }
+  }
   showUpdateCard({ version: latest.version, notes: latest.notes, server: false });
   return latest;
 }
@@ -250,9 +263,11 @@ async function boot() {
   setExampleName(state.DATA.exampleName);
   refreshChip();
   $("#side-foot").textContent = `Version ${state.DATA.version?.version || "?"} · data saved in this browser`;
+  document.documentElement.dataset.version = state.DATA.version?.version || "";
   if (!location.hash || location.hash === "#") history.replaceState(null, "", theme.ui().start || "#/");
   await render();
   await announceUpdate();
+  if (navigator.onLine !== false && !updates.canSelfUpdate()) checkForUpdate(false, { auto: true }).catch(() => {});
   setInterval(() => checkForUpdate().catch(() => {}), 30 * 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkForUpdate().catch(() => {}); pullFolder(); } });
   window.addEventListener("focus", pullFolder);

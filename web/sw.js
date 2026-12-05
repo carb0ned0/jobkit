@@ -2,7 +2,7 @@
 //   App files: network first, so an update shows at once; the saved copy is used when offline.
 //   Pyodide (Python in the browser, from cdn.jsdelivr.net): saved the first time, then used from the cache.
 //   Everything else (AI services, job boards, /api/ on your computer) is never cached.
-const APP = "jobkit-app-v5-4";
+const APP = "jobkit-app-v5-5";
 const LIBS = "jobkit-libs-v1";
 
 // Save (or refresh) every app file, so the offline copy is always one whole version, never a mix.
